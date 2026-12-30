@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>字造长沙 · 湘江2035</title>
+  <link rel="stylesheet" href="style.css?v=8">
+  <script defer src="data.js?v=3"></script>
+  <script defer src="riddles.js?v=8"></script>
+</head>
+<body>
+  <main id="viewport" aria-label="字造长沙谜面">
+    <div id="stage">
+      <img id="poster" draggable="false" alt="">
+      <div id="backgrounds" aria-hidden="true"></div>
+      <div id="foregrounds" aria-hidden="true"></div>
+      <div id="tiles" aria-label="谜面字卡"></div>
+      <div id="progress" role="progressbar" aria-label="字卡收集进度" aria-valuemin="0"></div>
+      <div id="dim" aria-hidden="true"></div>
+      <div id="ribbons" aria-hidden="true"></div>
+      <div id="motion"></div>
+    </div>
+  </main>
+  <nav aria-label="切换谜面">
+    <button type="button" data-page="006">寿星街—连升街</button>
+    <button type="button" data-page="007">潮宗街历史文化街区</button>
+    <button type="button" data-page="008">油脂厂1936</button>
+    <button type="button" data-page="009">北辰荟</button>
+  </nav>
+  <p id="status" role="status"></p>
+</body>
+</html>
