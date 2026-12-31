@@ -343,10 +343,10 @@ button:focus-visible { outline: 2px solid #df2129; outline-offset: 5px; }
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -22% -8%;
-  border-radius: 24%;
-  background: #fffffff0;
-  filter: blur(clamp(18px, 3vw, 58px));
+  inset: -32% -10% -52% -15%;
+  border-radius: clamp(12px, 2vw, 32px);
+  background: #fffffffa;
+  filter: blur(clamp(12px, 1.55vw, 28px));
 }
 .home-entry {
   display: grid;
