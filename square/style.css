@@ -142,8 +142,26 @@ body { background: #fff; }
   border-left: 1px solid currentColor;
   transform: translateY(.17em) rotate(45deg);
 }
-.district-list { display: grid; gap: clamp(8px, 1.05dvh, 18px); margin-top: clamp(9px, 2.2dvh, 35px); }
+.district-list {
+  position: relative;
+  display: grid;
+  gap: clamp(8px, 1.05dvh, 18px);
+  max-height: 60dvh;
+  margin-top: clamp(9px, 2.2dvh, 35px);
+  padding: 5px 12px 8px 2px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #a9a5a1a0 transparent;
+  animation: address-rise 570ms cubic-bezier(.18,.76,.31,1) both;
+}
+@keyframes address-rise {
+  from { opacity: 0; transform: translateY(44px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 .district-row { position: relative; }
+.district-placeholder { min-height: clamp(61px, 10dvh, 105px); display: grid; align-items: center; }
+.district-placeholder .district-option { font-size: clamp(18px, 1.7vw, 40px); }
 .district-option {
   display: block;
   padding: 0;
@@ -160,23 +178,24 @@ body { background: #fff; }
 .coordinates { font-size: clamp(12px, 1.12vw, 26px); line-height: 1.21; font-weight: 750; }
 .place-name { font-size: clamp(24px, 2.23vw, 58px); line-height: 1.15; }
 .place-detail { color: #74716e; font-size: clamp(11px, .75vw, 17px); }
-.district-description {
+.district-descriptions {
   position: absolute;
   left: 24vw;
-  top: 0;
+  top: var(--description-top, 0);
   width: min(34vw, 760px);
+}
+.district-description {
   padding: .2em .75em;
   color: #303030;
   font-size: clamp(14px, 1.16vw, 27px);
   line-height: 1.6;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateX(12px);
-  transition: opacity 230ms ease, transform 280ms ease, visibility 230ms;
+  animation: district-appear 280ms ease both;
+}
+@keyframes district-appear {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: none; }
 }
 .district-description p { margin: 0; }
-.district-row:nth-last-child(-n+2) .district-description { top: auto; bottom: 0; }
-.district-row[data-preview] .district-description { opacity: 1; visibility: visible; transform: none; }
 .district-choose { display: none; color: #a83222; }
 .district-current { bottom: 7dvh; }
 .district-current .place-label { margin-top: clamp(11px, 1.6dvh, 22px); }
@@ -207,8 +226,16 @@ body { background: #fff; }
   transition: transform 410ms cubic-bezier(.22,.61,.36,1);
 }
 .deck-card[data-depth="0"] { z-index: 3; }
-.deck-card[data-depth="1"] { z-index: 2; transform: translate(20%, -4%); }
-.deck-card[data-depth="2"] { z-index: 1; transform: translate(36%, -9%); }
+.deck-card[data-depth="1"] {
+  z-index: 2;
+  transform: translate(20%, -4%);
+  box-shadow: 6px -5px 11px #ffffffab, 11px 12px 22px #312c273b;
+}
+.deck-card[data-depth="2"] {
+  z-index: 1;
+  transform: translate(36%, -9%);
+  box-shadow: 4px -4px 10px #ffffff9c, 12px 15px 26px #312c2729;
+}
 .deck-faces { display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 690ms cubic-bezier(.63,.04,.25,1); }
 .deck-card[data-flipped] .deck-faces { transform: rotateY(180deg); }
 .deck-face {
@@ -220,9 +247,10 @@ body { background: #fff; }
   background: #303030;
   backface-visibility: hidden;
   border-radius: 5px;
-  box-shadow: 0 1px 12px #0002;
+  box-shadow: 5px -5px 12px #ffffffb8, 7px 10px 20px #312c273d;
 }
 .deck-card:not([data-depth="0"]) .deck-faces { border-radius: 5px; background: #adacab; }
+.deck-card[data-depth="2"] .deck-faces { background: #b5b3b0; }
 .deck-card:not([data-depth="0"]) .deck-face { visibility: hidden; }
 .deck-logo { position: absolute; top: 3%; left: 42%; width: 16%; }
 .deck-title, .deck-clue, .deck-type, .deck-dots { position: absolute; }
@@ -235,7 +263,24 @@ body { background: #fff; }
 .deck-placeholder .deck-clue { inset: 80% 12% auto; }
 .deck-reverse { transform: rotateY(180deg); }
 .deck-poster { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
-.deck-controls { display: flex; gap: 12px; justify-content: center; align-items: center; margin-top: 12px; color: #57534f; }
+.deck-entry { display: flex; justify-content: center; margin-top: clamp(12px, 2dvh, 27px); }
+.enter-riddle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 114px;
+  min-height: 39px;
+  padding: 7px 17px;
+  border: 0;
+  border-radius: 999px;
+  background: #303030;
+  color: #fff;
+  font-size: clamp(13px, 1vw, 21px);
+  text-decoration: none;
+}
+a.enter-riddle:hover { background: #47423e; }
+.enter-riddle:disabled { background: #e4e1df; color: #66615e; }
+.deck-controls { display: flex; gap: 12px; justify-content: center; align-items: center; margin-top: 5px; color: #57534f; }
 .deck-controls button { border: 0; padding: 6px 9px; background: none; cursor: pointer; }
 .deck-status { font-size: 12px; font-variant-numeric: tabular-nums; }
 @media (hover: none) { .district-choose { display: inline-block; margin-top: .5em; } }
@@ -245,16 +290,16 @@ body { background: #fff; }
   .square-heading { position: relative; top: auto; left: auto; margin: 73px var(--page-inset) 31px; }
   .districts, .district-current, .deck { position: relative; inset: auto; margin-inline: var(--page-inset); width: auto; }
   .districts { min-height: 48dvh; }
-  .district-list { gap: 12px; }
+  .district-list { gap: 12px; max-height: min(48dvh, 420px); }
   .district-row[data-preview] .district-option { transform: scale(1.07); }
-  .district-description {
+  .district-descriptions {
     position: static;
-    display: none;
     width: auto;
     max-width: 520px;
+  }
+  .district-description {
     padding: .65em 0 .35em;
   }
-  .district-row[data-preview] .district-description { display: block; }
   .district-choose { display: inline-block; margin-top: .5em; }
   .square .square-brand { position: relative; inset: auto; margin: 20px var(--page-inset) 18px auto; }
   .district-current { margin-bottom: 20px; }
@@ -270,5 +315,6 @@ body { background: #fff; }
 }
 @media (prefers-reduced-motion: reduce) {
   .card-wall .catalog-row { animation-play-state: paused; }
+  .district-list, .district-description { animation: none; }
   .card-wall, .district-option, .district-description, .deck-card, .deck-faces { transition: none; }
 }

@@ -27,11 +27,14 @@
   const districts = document.querySelector(".districts");
   const toggle = districts.querySelector(".district-toggle");
   const list = document.querySelector("#district-list");
+  const descriptions = districts.querySelector(".district-descriptions");
   const selected = document.querySelector(".district-current");
   const selectedPlace = document.querySelector("#district-selected");
   const deck = document.querySelector(".deck");
   const stack = deck.querySelector(".deck-stack");
   const status = deck.querySelector(".deck-status");
+  const entry = deck.querySelector("a.enter-riddle");
+  const unavailableEntry = deck.querySelector("button.enter-riddle");
   const deckCards = [];
   const touch = matchMedia("(hover: none)");
   let district;
@@ -41,6 +44,8 @@
   let lastWheel = 0;
   let wheelDistance = 0;
   let wheelSwitched = false;
+  let activeDistrict;
+  let activeDescription;
 
   function element(tag, className, content) {
     const node = document.createElement(tag);
@@ -57,19 +62,56 @@
     return label;
   }
 
-  function showAxis(show) {
-    list.hidden = !show;
-    toggle.setAttribute("aria-expanded", String(show));
+  function showAxis() {
+    if (!list.hidden) return;
+    list.hidden = false;
+    toggle.setAttribute("aria-expanded", "true");
+    const first = list.querySelector("[data-district]").parentElement;
+    list.scrollTop = first.offsetTop - list.firstElementChild.offsetTop;
+  }
+
+  function positionDescription() {
+    if (!activeDescription) return;
+    const inView = activeDistrict.offsetTop - list.scrollTop;
+    if (inView + activeDistrict.offsetHeight <= 0 || inView >= list.clientHeight) {
+      preview(null);
+      return;
+    }
+    const anchor = list.offsetTop + inView;
+    const limit = list.offsetTop + list.clientHeight - activeDescription.offsetHeight;
+    descriptions.style.setProperty("--description-top", `${Math.max(list.offsetTop, Math.min(anchor, limit))}px`);
   }
 
   function preview(row) {
+    activeDistrict = row;
+    activeDescription = null;
+    const id = row?.querySelector("[data-district]")?.dataset.district;
     for (const item of list.children) {
       const active = item === row;
       item.toggleAttribute("data-preview", active);
-      item.querySelector("button").setAttribute("aria-expanded", String(active));
+      item.querySelector("[aria-controls]")?.setAttribute("aria-expanded", String(active));
     }
+    for (const detail of descriptions.children) {
+      const active = detail.id === `description-${id}`;
+      detail.hidden = !active;
+      if (active) activeDescription = detail;
+    }
+    positionDescription();
   }
 
+  function addComingSoon() {
+    const row = element("div", "district-row district-placeholder");
+    const button = element("button", "district-option place-name", "敬请期待");
+    button.type = "button";
+    button.addEventListener("pointerenter", () => preview(row));
+    button.addEventListener("focus", () => preview(row));
+    button.addEventListener("click", () => preview(row));
+    row.append(button);
+    list.append(row);
+  }
+
+  addComingSoon();
+  addComingSoon();
   for (const id of ["008", "009", "006", "007"]) {
     const route = routes[id];
     const row = element("div", "district-row");
@@ -81,6 +123,7 @@
     button.append(placeLabel(route));
     const detail = element("div", "district-description");
     detail.id = `description-${id}`;
+    detail.hidden = true;
     detail.append(element("p", "", route.description));
     const choose = element("a", "district-choose", "查看谜底");
     choose.href = `#${id}`;
@@ -98,17 +141,25 @@
       }
       location.hash = id;
     });
-    row.append(button, detail);
+    row.append(button);
     list.append(row);
+    descriptions.append(detail);
   }
+  addComingSoon();
+  addComingSoon();
+  list.addEventListener("scroll", positionDescription, { passive: true });
+  window.addEventListener("resize", positionDescription);
   districts.addEventListener("pointerenter", event => {
-    if (event.pointerType !== "touch") showAxis(true);
+    if (event.pointerType !== "touch") showAxis();
   });
   districts.addEventListener("pointerleave", event => {
     if (event.pointerType !== "touch" && !districts.contains(document.activeElement)) preview(null);
   });
-  toggle.addEventListener("click", () => showAxis(list.hidden));
-  showAxis(touch.matches);
+  toggle.addEventListener("click", () => {
+    showAxis();
+    list.focus({ preventScroll: true });
+  });
+  if (touch.matches) showAxis();
 
   function logo() {
     const image = element("img", "deck-logo");
@@ -118,6 +169,7 @@
   }
 
   function buildDeck(route) {
+    entry.href = `../riddles/index.html?from=square#${district}`;
     deckCards.length = 0;
     stack.replaceChildren();
     for (let index = 0; index < 3; index++) {
@@ -156,12 +208,8 @@
         if (front !== index) {
           chooseCard(index);
         } else if (index === 0) {
-          if (card.hasAttribute("data-flipped")) {
-            location.href = `../riddles/index.html?from=square#${district}`;
-          } else {
-            card.dataset.flipped = "";
-            card.setAttribute("aria-label", "进入地图，开始收集字卡");
-          }
+          const flipped = card.toggleAttribute("data-flipped");
+          card.setAttribute("aria-label", flipped ? "翻回谜面提示" : "官方谜底一，翻开地图");
         }
       });
       stack.append(card);
@@ -178,10 +226,12 @@
       card.tabIndex = depth === 0 ? 0 : -1;
       card.querySelector(".deck-faces").setAttribute("aria-hidden", String(depth !== 0));
       card.setAttribute("aria-label", [
-        card.hasAttribute("data-flipped") ? "进入地图，开始收集字卡" : "官方谜底一，翻开地图",
+        card.hasAttribute("data-flipped") ? "翻回谜面提示" : "官方谜底一，翻开地图",
         "官方谜底，敬请期待", "用户上传谜底，敬请期待"
       ][position]);
     });
+    entry.hidden = front !== 0;
+    unavailableEntry.hidden = front === 0;
     status.textContent = `${front + 1} / ${deckCards.length}`;
   }
 
@@ -230,12 +280,12 @@
   selected.querySelector(".district-return").addEventListener("click", event => {
     event.preventDefault();
     location.hash = "";
-    showAxis(true);
   });
 
   function renderLocation() {
     const id = location.hash.slice(1);
     const route = Object.hasOwn(routes, id) ? routes[id] : null;
+    const wasInDeck = district !== null && district !== undefined;
     district = route ? id : null;
     square.dataset.view = route ? "deck" : "districts";
     districts.hidden = Boolean(route);
@@ -247,6 +297,7 @@
       deck.focus({ preventScroll: true });
     } else {
       preview(null);
+      if (wasInDeck) showAxis();
     }
   }
   window.addEventListener("hashchange", renderLocation);
