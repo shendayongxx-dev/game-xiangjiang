@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>谜底广场 · 字造长沙</title>
   <link rel="stylesheet" href="../opening/style.css?v=10">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
   <script defer src="../riddles/data.js?v=3"></script>
   <script defer src="cards.js"></script>
-  <script defer src="square.js?v=2"></script>
+  <script defer src="square.js?v=3"></script>
 </head>
 <body>
   <main class="square" data-view="districts">
@@ -17,7 +17,10 @@
     <h1 class="square-heading"><strong>谜底</strong>广场</h1>
     <section class="districts" aria-label="选择街区">
       <button class="district-toggle" type="button" aria-controls="district-list" aria-expanded="false">选择已有街区</button>
-      <div id="district-list" class="district-list" aria-label="街区列表" tabindex="0" hidden></div>
+      <div class="district-roller" hidden>
+        <span class="district-marker" aria-hidden="true">→</span>
+        <div id="district-list" class="district-list" aria-label="街区滚轮，使用上下方向键切换" tabindex="0"></div>
+      </div>
       <div class="district-descriptions"></div>
     </section>
     <section class="district-current" aria-label="当前街区" hidden>

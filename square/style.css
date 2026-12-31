@@ -118,9 +118,11 @@ body { background: #fff; }
   width: 23vw;
 }
 .districts {
-  top: 31.5dvh;
-  padding-bottom: 12px;
-  min-height: 56dvh;
+  --axis-height: 58dvh;
+  --axis-step: clamp(72px, 11.8dvh, 150px);
+  --axis-gap: clamp(6px, 1dvh, 15px);
+  top: 29dvh;
+  min-height: 62dvh;
 }
 .district-toggle, .district-return {
   display: inline-block;
@@ -142,46 +144,76 @@ body { background: #fff; }
   border-left: 1px solid currentColor;
   transform: translateY(.17em) rotate(45deg);
 }
-.district-list {
+.district-roller {
   position: relative;
-  display: grid;
-  gap: clamp(8px, 1.05dvh, 18px);
-  max-height: 60dvh;
   margin-top: clamp(9px, 2.2dvh, 35px);
-  padding: 5px 12px 8px 2px;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
-  scrollbar-width: thin;
-  scrollbar-color: #a9a5a1a0 transparent;
   animation: address-rise 570ms cubic-bezier(.18,.76,.31,1) both;
 }
+.district-marker {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 50%;
+  transform: translateY(-54%);
+  color: #303030;
+  font-size: clamp(21px, 2.25vw, 42px);
+  line-height: 1;
+  pointer-events: none;
+}
+.district-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--axis-gap);
+  height: var(--axis-height);
+  padding: calc((var(--axis-height) - var(--axis-step)) / 2) 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  mask-image: linear-gradient(transparent, #0008 14%, #000 30% 70%, #0008 86%, transparent);
+}
+.district-list:focus-visible { outline-offset: -4px; }
 @keyframes address-rise {
   from { opacity: 0; transform: translateY(44px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.district-row { position: relative; }
-.district-placeholder { min-height: clamp(61px, 10dvh, 105px); display: grid; align-items: center; }
+.district-row {
+  position: relative;
+  flex: 0 0 var(--axis-step);
+  display: grid;
+  align-items: center;
+  padding-left: clamp(36px, 3.6vw, 70px);
+  scroll-snap-align: center;
+}
 .district-placeholder .district-option { font-size: clamp(18px, 1.7vw, 40px); }
 .district-option {
   display: block;
   padding: 0;
   border: 0;
-  color: #a09e9b;
+  color: #706c68;
   background: transparent;
   text-align: left;
   cursor: pointer;
   transform-origin: left center;
-  transition: color 220ms ease, transform 280ms cubic-bezier(.22,.61,.36,1);
+  transform: perspective(440px) translateX(var(--axis-x, 0px)) rotateX(var(--axis-turn, 0deg))
+    rotateZ(var(--axis-lean, 0deg)) scale(var(--axis-scale, 1));
+  filter: blur(var(--axis-blur, 0px));
+  opacity: var(--axis-opacity, 1);
 }
-.district-row[data-preview] .district-option { color: #303030; transform: scale(1.15); }
+.district-row[data-preview] .district-option { color: #303030; }
 .place-label { display: grid; gap: .12em; white-space: nowrap; }
 .coordinates { font-size: clamp(12px, 1.12vw, 26px); line-height: 1.21; font-weight: 750; }
 .place-name { font-size: clamp(24px, 2.23vw, 58px); line-height: 1.15; }
 .place-detail { color: #74716e; font-size: clamp(11px, .75vw, 17px); }
+.district-option .coordinates { font-size: clamp(12px, min(1.12vw, 2.35dvh), 26px); }
+.district-option .place-name { font-size: clamp(24px, min(2.23vw, 4.6dvh), 58px); }
 .district-descriptions {
   position: absolute;
   left: 24vw;
-  top: var(--description-top, 0);
+  top: calc(var(--axis-height) / 2 + clamp(26px, 4dvh, 48px));
+  transform: translateY(-50%);
   width: min(34vw, 760px);
 }
 .district-description {
@@ -289,13 +321,12 @@ a.enter-riddle:hover { background: #47423e; }
   .square-back { left: var(--page-inset); }
   .square-heading { position: relative; top: auto; left: auto; margin: 73px var(--page-inset) 31px; }
   .districts, .district-current, .deck { position: relative; inset: auto; margin-inline: var(--page-inset); width: auto; }
-  .districts { min-height: 48dvh; }
-  .district-list { gap: 12px; max-height: min(48dvh, 420px); }
-  .district-row[data-preview] .district-option { transform: scale(1.07); }
+  .districts { --axis-height: min(40dvh, 340px); --axis-step: 85px; min-height: 48dvh; }
   .district-descriptions {
     position: static;
     width: auto;
     max-width: 520px;
+    transform: none;
   }
   .district-description {
     padding: .65em 0 .35em;
@@ -315,6 +346,6 @@ a.enter-riddle:hover { background: #47423e; }
 }
 @media (prefers-reduced-motion: reduce) {
   .card-wall .catalog-row { animation-play-state: paused; }
-  .district-list, .district-description { animation: none; }
+  .district-roller, .district-description { animation: none; }
   .card-wall, .district-option, .district-description, .deck-card, .deck-faces { transition: none; }
 }

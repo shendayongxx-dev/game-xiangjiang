@@ -22,7 +22,6 @@
   const dim = document.querySelector("#dim");
   const motion = document.querySelector("#motion");
   const status = document.querySelector("#status");
-  const nav = document.querySelector("nav");
   const squareExit = document.querySelector("#square-exit");
   const progress = document.querySelector("#progress");
   const ribbons = document.querySelector("#ribbons");
@@ -481,7 +480,7 @@
     drawForeground(scene, tile);
     stage.dataset.active = "";
     targets.inert = true;
-    nav.inert = true;
+    squareExit.inert = true;
     const curves = [
       animate(sheet, { transform: [origin(tile), "translate(0px, 0px)"] }, 560),
       animate(turn, { transform: ["rotateY(0deg)", "rotateY(180deg)"] }, 560, "ease-in-out"),
@@ -544,7 +543,7 @@
     motion.removeAttribute("aria-label");
     ribbons.replaceChildren();
     targets.inert = false;
-    nav.inert = false;
+    squareExit.inert = false;
     if (scene) drawForeground(scene);
   }
 
@@ -599,10 +598,6 @@
     progress.hidden = true;
     const request = ++generation;
     const artwork = data[page].layers.concat(papers).filter(layer => layer.asset);
-    for (const button of nav.querySelectorAll("button")) {
-      if (button.dataset.page === page) button.setAttribute("aria-current", "page");
-      else button.removeAttribute("aria-current");
-    }
     try {
       poster.alt = labels[page];
       status.textContent = "";
@@ -629,10 +624,6 @@
     stage.style.margin = `${(H * scale - H) / 2}px ${(W * scale - W) / 2}px`;
   }
 
-  nav.addEventListener("click", event => {
-    const button = event.target.closest("button[data-page]");
-    if (button) location.hash = button.dataset.page;
-  });
   dim.addEventListener("click", close);
   viewport.addEventListener("click", event => {
     if (event.target === viewport) close();
