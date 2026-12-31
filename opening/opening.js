@@ -4,19 +4,21 @@
   const carousel = document.querySelector("#carousel");
   const ring = document.querySelector("#ring");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const stepAngle = .48;
+  const stepAngle = .35;
+  const entranceStart = -18;
   const count = clues.length;
-  let position = reduced.matches ? 0 : -15;
+  let position = reduced.matches ? 0 : entranceStart;
   let target = 0;
   let animationFrame = 0;
   let selected;
   let introducing = !reduced.matches;
   let pointerX;
-  let touch;
+  let gesture;
   let skipClick = false;
   let cardWidth = 1;
   let lastFrame;
   let centerIndex = -1;
+  let dealTime = introducing ? 0 : null;
 
   function face(side, image, clue) {
     const panel = document.createElement("span");
@@ -74,18 +76,25 @@
       cards[closest].tabIndex = 0;
       centerIndex = closest;
     }
-    const radius = cardWidth * 2.52;
+    const radius = cardWidth * 3.65;
+    const dealHeight = dealTime === null ? 0 : carousel.clientHeight * .49;
     for (const [index, card] of cards.entries()) {
       const angle = angleFor(index);
       const shown = Math.abs(angle) <= Math.PI;
       card.hidden = !shown;
       if (!shown) continue;
       const depth = Math.cos(angle);
-      const x = Math.sin(angle) * radius;
-      const z = (depth - 1) * radius;
-      card.style.transform = `translate(-50%, -50%) translate3d(${x}px, 0, ${z}px) rotateY(${angle}rad)`;
+      const order = Math.round(Math.abs(angle) / stepAngle) * 2 + Number(angle > 0);
+      const deal = dealTime === null ? 1 : Math.max(0, Math.min(1, (dealTime - order * 38) / 420));
+      const flight = 1 - (1 - deal) ** 3;
+      const x = Math.sin(angle) * radius * flight;
+      const y = -(1 - flight) * dealHeight - Math.sin(deal * Math.PI) * 54;
+      const z = (depth - 1) * radius * flight - (1 - flight) * 220;
+      const yaw = angle * flight + (1 - flight) * -.6;
+      card.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${y}px, ${z}px) rotateY(${yaw}rad)`;
+      card.style.opacity = Math.min(1, deal * 5);
       card.style.zIndex = Math.round((depth + 1) * 1000);
-      card.style.pointerEvents = depth > .11 ? "" : "none";
+      card.style.pointerEvents = !introducing && depth > .11 ? "" : "none";
       card.toggleAttribute("data-rear", depth < 0);
     }
   }
@@ -109,12 +118,16 @@
     if (!animationFrame) animationFrame = requestAnimationFrame(frame);
   }
 
-  function toggleCard(card) {
-    const wasOpen = selected === card;
+  function stopRing() {
     cancelAnimationFrame(animationFrame);
     animationFrame = 0;
     lastFrame = undefined;
     target = position;
+  }
+
+  function toggleCard(card) {
+    const wasOpen = selected === card;
+    stopRing();
     closeCard();
     if (!wasOpen) {
       selected = card;
@@ -131,47 +144,64 @@
 
   function startIntro() {
     if (!introducing) return;
-    const initial = position;
     const start = performance.now();
     const run = now => {
-      const progress = reduced.matches ? 1 : Math.min(1, (now - start) / 1520);
-      position = initial * (1 - progress) ** 3;
-      draw();
-      if (progress < 1) requestAnimationFrame(run);
-      else {
+      const elapsed = now - start;
+      const dealing = elapsed < 1150 && !reduced.matches;
+      dealTime = dealing ? elapsed : null;
+      const progress = reduced.matches ? 1 : Math.min(1, Math.max(0, (elapsed - 1150) / 1570));
+      position = entranceStart * (1 - progress) ** 3;
+      if (progress === 1) {
         introducing = false;
         pointerX = undefined;
       }
+      draw();
+      if (progress < 1) requestAnimationFrame(run);
     };
     requestAnimationFrame(run);
   }
 
   carousel.addEventListener("pointermove", event => {
     if (introducing) return;
-    if (event.pointerType === "touch") {
-      if (!touch || event.pointerId !== touch.id) return;
-      const change = event.clientX - touch.x;
-      if (Math.abs(event.clientX - touch.start) > 8) skipClick = true;
-      if (skipClick) move(-change / (cardWidth * .72));
-      touch.x = event.clientX;
+    if (gesture && event.pointerId === gesture.id) {
+      if (!gesture.dragging && Math.abs(event.clientX - gesture.start) > 8) {
+        gesture.dragging = true;
+        skipClick = true;
+        carousel.dataset.dragging = "";
+        carousel.setPointerCapture(event.pointerId);
+      }
+      if (gesture.dragging) move(-(event.clientX - gesture.x) / (cardWidth * .72));
+      gesture.x = event.clientX;
       return;
     }
-    if (pointerX !== undefined) move(-(event.clientX - pointerX) / (cardWidth * .63));
+    if (event.pointerType === "touch") return;
+    if (event.target.closest(".orbit")) {
+      stopRing();
+      pointerX = undefined;
+      return;
+    }
+    if (pointerX !== undefined) move(-(event.clientX - pointerX) / (cardWidth * .72));
     pointerX = event.clientX;
   });
   carousel.addEventListener("pointerleave", () => { pointerX = undefined; });
   carousel.addEventListener("pointerdown", event => {
     skipClick = false;
-    if (!introducing && event.pointerType === "touch") touch = { id: event.pointerId, x: event.clientX, start: event.clientX };
+    if (introducing || event.button !== 0) return;
+    stopRing();
+    gesture = { id: event.pointerId, x: event.clientX, start: event.clientX, dragging: false };
   });
-  carousel.addEventListener("pointerup", () => { touch = undefined; });
-  carousel.addEventListener("pointercancel", () => { touch = undefined; });
+  function release(event) {
+    if (gesture?.id !== event.pointerId) return;
+    gesture = undefined;
+    pointerX = undefined;
+    delete carousel.dataset.dragging;
+  }
+  window.addEventListener("pointerup", release);
+  window.addEventListener("pointercancel", release);
   carousel.addEventListener("wheel", event => {
     event.preventDefault();
     move((Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY) / (cardWidth * .7));
   }, { passive: false });
-  document.querySelector("#previous").addEventListener("click", () => move(-1));
-  document.querySelector("#next").addEventListener("click", () => move(1));
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
       closeCard();

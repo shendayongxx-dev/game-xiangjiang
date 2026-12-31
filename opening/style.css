@@ -3,7 +3,7 @@
   font-family: "Source Han Sans CN", "Noto Sans SC", "Microsoft YaHei", sans-serif;
   color: #303030;
   background: #fff;
-  --card-width: min(348px, 29vw, 45dvh);
+  --card-width: min(274px, 23vw, 38dvh);
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
@@ -19,10 +19,12 @@ button:focus-visible { outline: 2px solid #df2129; outline-offset: 5px; }
   position: absolute;
   inset: 0;
   overflow: hidden;
-  perspective: max(600px, 55vw);
+  perspective: max(660px, 80vw);
   perspective-origin: 50% 48%;
   touch-action: pan-y;
+  user-select: none;
 }
+.carousel[data-dragging], .carousel[data-dragging] .orbit { cursor: grabbing; }
 .ring { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
 .orbit {
   position: absolute;
@@ -100,21 +102,22 @@ button:focus-visible { outline: 2px solid #df2129; outline-offset: 5px; }
   transform: translateX(-50%);
   white-space: nowrap;
 }
-.controls button {
+.map-link {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
-  padding: 0;
-  border: 1px solid #30303032;
-  border-radius: 50%;
-  background: #fff;
-  cursor: pointer;
-  font-size: 21px;
+  min-height: 46px;
+  padding: 10px 25px;
+  border: 1px solid #303030;
+  border-radius: 999px;
+  background: #303030;
+  color: #fff;
+  font-size: 15px;
+  text-decoration: none;
 }
-.controls button:hover { background: #f5f2ee; }
+.map-link:hover { background: #141414; }
+.map-link:focus-visible { outline: 2px solid #df2129; outline-offset: 5px; }
 @media (max-width: 600px) {
-  :root { --card-width: min(222px, 45vw, 40dvh); }
+  :root { --card-width: min(205px, 39vw, 37dvh); }
 }
 @media (prefers-reduced-motion: reduce) {
   .card-stack { transition: none; }
