@@ -23,6 +23,7 @@
   const motion = document.querySelector("#motion");
   const status = document.querySelector("#status");
   const nav = document.querySelector("nav");
+  const squareExit = document.querySelector("#square-exit");
   const progress = document.querySelector("#progress");
   const ribbons = document.querySelector("#ribbons");
   const storageKey = "xiangjiang2035.collected.v1";
@@ -654,8 +655,10 @@
     }
   });
   function readLocation() {
-    const page = location.hash.slice(1);
-    showPage(labels[page] ? page : "006");
+    const hash = location.hash.slice(1);
+    const page = Object.hasOwn(labels, hash) ? hash : "006";
+    squareExit.href = `../square/index.html#${page}`;
+    showPage(page);
   }
   window.addEventListener("hashchange", readLocation);
   new ResizeObserver(fitStage).observe(viewport);

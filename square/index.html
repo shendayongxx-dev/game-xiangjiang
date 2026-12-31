@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>谜底广场 · 字造长沙</title>
+  <link rel="stylesheet" href="../opening/style.css?v=10">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="../riddles/data.js?v=3"></script>
+  <script defer src="cards.js"></script>
+  <script defer src="square.js"></script>
+</head>
+<body>
+  <main class="square" data-view="districts">
+    <div class="card-wall" data-card-wall aria-hidden="true"></div>
+    <a class="square-back" href="../opening/index.html?view=home"><img src="../opening/assets/home-back.png" alt="">返回主页</a>
+    <h1 class="square-heading"><strong>谜底</strong>广场</h1>
+    <section class="districts" aria-label="选择街区">
+      <button class="district-toggle" type="button" aria-controls="district-list" aria-expanded="false">选择已有街区</button>
+      <div id="district-list" class="district-list" hidden></div>
+    </section>
+    <section class="district-current" aria-label="当前街区" hidden>
+      <a class="district-return" href="./index.html">选择街区</a>
+      <div id="district-selected"></div>
+    </section>
+    <section class="deck" aria-label="街区谜底" tabindex="-1" hidden>
+      <div class="deck-stack"></div>
+      <div class="deck-controls">
+        <button type="button" data-step="-1" aria-label="上一张谜底">←</button>
+        <span role="status" class="deck-status"></span>
+        <button type="button" data-step="1" aria-label="下一张谜底">→</button>
+      </div>
+    </section>
+    <div class="street-title square-brand">
+      <span class="title-dot" aria-hidden="true"></span>
+      <div class="square-brand-art"><img src="../opening/assets/street-title.png" alt="谜底在街头。"></div>
+      <button type="button" class="title-peek" aria-label="让句号躲一下"></button>
+    </div>
+  </main>
+</body>
+</html>

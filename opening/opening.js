@@ -13,17 +13,18 @@
   const mapButton = document.querySelector(".map-link");
   const homeEntries = document.querySelector(".home-entries");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const startAtHome = new URLSearchParams(location.search).get("view") === "home";
   const stepAngle = .35;
   const entranceStart = -15;
   const backdropLead = 2750;
   const dealDuration = 1150;
   const spinDuration = 2600;
   const count = clues.length;
-  let position = reduced.matches ? 0 : entranceStart;
+  let position = reduced.matches || startAtHome ? 0 : entranceStart;
   let target = 0;
   let animationFrame = 0;
   let selected;
-  let introducing = !reduced.matches;
+  let introducing = !reduced.matches && !startAtHome;
   let gesture;
   let momentum = 0;
   let skipClick = false;
@@ -291,6 +292,8 @@
 
   function enterHome() {
     opening.dataset.phase = "home";
+    carousel.inert = true;
+    title.removeAttribute("aria-hidden");
     homeEntries.hidden = false;
     title.querySelector("h1").focus({ preventScroll: true });
   }
@@ -362,5 +365,6 @@
   }).observe(carousel);
   cardWidth = cards[0].offsetWidth;
   draw();
-  startIntro();
+  if (startAtHome) enterHome();
+  else startIntro();
 })();
