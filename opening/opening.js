@@ -5,16 +5,17 @@
   const carousel = document.querySelector("#carousel");
   const ring = document.querySelector("#ring");
   const backdrop = document.querySelector(".street-backdrop");
-  const streetTrack = backdrop.querySelector(".street-track");
+  const streetTiles = backdrop.querySelector(".street-tiles");
   const stripTrack = document.querySelector(".card-strip-track");
   const title = document.querySelector(".street-title");
+  const titleDot = title.querySelector(".title-dot");
+  const titlePeek = title.querySelector(".title-peek");
   const mapButton = document.querySelector(".map-link");
   const homeEntries = document.querySelector(".home-entries");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const stepAngle = .35;
   const entranceStart = -15;
-  const scrollDuration = 3300;
-  const backdropLead = scrollDuration + 400;
+  const backdropLead = 2750;
   const dealDuration = 1150;
   const spinDuration = 2600;
   const count = clues.length;
@@ -162,22 +163,54 @@
     selected = undefined;
   }
 
+  function assembleBackdrop() {
+    const rowEdges = [0, 12.3, 21, 29.3, 37.5, 45.7, 54, 62.3, 70.5, 78.8, 87, 100];
+    const fragments = document.createDocumentFragment();
+    for (let row = 0; row < rowEdges.length - 1; row++) {
+      const top = rowEdges[row];
+      const height = rowEdges[row + 1] - top;
+      const reverse = row % 2 === 1;
+      const cuts = [0, 9, 19, 30, 42, 53, 65, 76, 88, 100];
+      for (let col = 0; col < cuts.length - 1; col++) {
+        const left = cuts[col];
+        const width = cuts[col + 1] - left;
+        const wave = reverse ? cuts.length - 2 - col : col;
+        const variation = (row * 17 + col * 31) % 87;
+        const tile = document.createElement("span");
+        tile.className = "street-tile";
+        tile.style.left = `${left}%`;
+        tile.style.top = `${top}%`;
+        tile.style.width = `${width}%`;
+        tile.style.height = `${height}%`;
+        tile.style.backgroundSize = `${10000 / width}% ${10000 / height}%`;
+        tile.style.backgroundPosition = `${100 * left / (100 - width)}% ${100 * top / (100 - height)}%`;
+        tile.style.setProperty("--tile-delay", `${70 + row * 86 + wave * 105 + variation}ms`);
+        tile.style.setProperty("--tile-duration", `${580 + variation * 2}ms`);
+        tile.style.setProperty("--tile-x", `${reverse ? 11 : -11}%`);
+        tile.style.setProperty("--tile-y", `${variation % 2 ? -15 : 13}%`);
+        tile.style.setProperty("--tile-angle", `${(variation % 9) - 4}deg`);
+        tile.style.setProperty("--tile-origin", reverse ? "right" : "left");
+        fragments.append(tile);
+      }
+    }
+    streetTiles.append(fragments);
+    backdrop.dataset.assembling = "";
+  }
+
   function startIntro() {
     if (!introducing) {
-      streetTrack.style.setProperty("--street-shift", "-75%");
-      backdrop.removeAttribute("data-slideshow");
       mapButton.disabled = false;
       return;
     }
+    assembleBackdrop();
     let start;
     const run = now => {
       start ??= now;
       const sinceStart = Math.max(0, now - start);
       const elapsed = sinceStart - backdropLead;
-      const scrolling = reduced.matches ? 1 : Math.min(1, sinceStart / scrollDuration);
-      streetTrack.style.setProperty("--street-shift", `${-75 * scrolling}%`);
-      if (backdrop.hasAttribute("data-slideshow") && (elapsed >= 0 || reduced.matches)) {
-        backdrop.removeAttribute("data-slideshow");
+      if (backdrop.hasAttribute("data-assembling") && (elapsed >= 0 || reduced.matches)) {
+        backdrop.removeAttribute("data-assembling");
+        streetTiles.replaceChildren();
       }
       if (elapsed < 0 && !reduced.matches) {
         requestAnimationFrame(run);
@@ -231,6 +264,9 @@
     opening.dataset.phase = "reveal";
 
     if (reduced.matches) return;
+    window.setTimeout(() => {
+      if (opening.dataset.phase === "reveal") peek();
+    }, 1250);
     const animations = arrivals.map(({ tile, origin, angle }) => {
       const destination = tile.getBoundingClientRect();
       const x = origin.left + origin.width / 2 - destination.left - destination.width / 2;
@@ -246,13 +282,31 @@
     });
   }
 
+  function peek() {
+    if (!reduced.matches) titleDot.dataset.peeking = "";
+  }
+  titleDot.addEventListener("animationend", () => delete titleDot.dataset.peeking);
+  titlePeek.addEventListener("pointerenter", peek);
+  titlePeek.addEventListener("click", peek);
+
+  function enterHome() {
+    opening.dataset.phase = "home";
+    homeEntries.hidden = false;
+    title.querySelector("h1").focus({ preventScroll: true });
+  }
+
   mapButton.addEventListener("click", () => {
     if (opening.dataset.phase === "ring") {
       revealTitle();
     } else if (opening.dataset.phase === "reveal") {
-      opening.dataset.phase = "home";
-      homeEntries.hidden = false;
-      title.focus({ preventScroll: true });
+      mapButton.disabled = true;
+      delete titleDot.dataset.peeking;
+      if (reduced.matches) {
+        enterHome();
+      } else {
+        opening.dataset.phase = "dispersing";
+        window.setTimeout(enterHome, 980);
+      }
     }
   });
 

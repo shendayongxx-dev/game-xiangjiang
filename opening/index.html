@@ -4,19 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>字造长沙 · 开场</title>
-  <link rel="preload" as="image" href="assets/street-north.jpg">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="preload" as="image" href="assets/street-fourth-route.jpg">
+  <link rel="stylesheet" href="style.css?v=8">
   <script defer src="clues.js"></script>
-  <script defer src="opening.js?v=7"></script>
+  <script defer src="opening.js?v=8"></script>
 </head>
 <body>
   <main class="opening" aria-label="字造长沙" data-phase="ring">
-    <div class="street-backdrop" data-slideshow aria-hidden="true">
-      <div class="street-track">
-        <img class="street-slide" src="assets/street-north.jpg" alt="" fetchpriority="high">
-        <img class="street-slide" src="assets/street-old-town.jpg" alt="">
-        <img class="street-slide" src="assets/street-fourth-route.jpg" alt="">
-        <img class="street-slide" src="assets/street-oil-factory.jpg" alt="">
+    <div class="street-backdrop" aria-hidden="true">
+      <div class="street-art">
+        <img src="assets/street-fourth-route.jpg" alt="" fetchpriority="high">
+        <div class="street-tiles"></div>
       </div>
     </div>
     <div id="carousel" class="carousel" role="region" aria-label="线索卡片转盘">
@@ -24,7 +22,11 @@
     </div>
     <div class="card-strip" aria-hidden="true"><div class="card-strip-track"></div></div>
     <div class="title-fog" aria-hidden="true"></div>
-    <h1 class="street-title" tabindex="-1" aria-hidden="true"><img src="assets/street-title.png" alt="谜底在街头。"></h1>
+    <div class="street-title" aria-hidden="true">
+      <span class="title-dot" aria-hidden="true"></span>
+      <h1 tabindex="-1"><img src="assets/street-title.png" alt="谜底在街头。"></h1>
+      <button type="button" class="title-peek" aria-label="让句号躲一下"></button>
+    </div>
     <div class="controls">
       <p>字造长沙 · 谜底在…</p>
       <button type="button" class="map-link" disabled>开启谜底地图</button>
