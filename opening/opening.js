@@ -5,7 +5,10 @@
   const ring = document.querySelector("#ring");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const stepAngle = .35;
-  const entranceStart = -18;
+  const entranceStart = -15;
+  const backdropLead = 370;
+  const dealDuration = 1150;
+  const spinDuration = 2600;
   const count = clues.length;
   let position = reduced.matches ? 0 : entranceStart;
   let target = 0;
@@ -54,8 +57,8 @@
     button.setAttribute("aria-pressed", "false");
     button.append(makeCard(clue));
     button.querySelector(".card-copy").id = `clue-${index}`;
-    button.addEventListener("click", () => {
-      if (!skipClick && !introducing) toggleCard(button);
+    button.addEventListener("click", event => {
+      if ((!skipClick || event.detail === 0) && !introducing) toggleCard(button);
     });
     ring.append(button);
     return button;
@@ -104,7 +107,7 @@
     lastFrame = now;
     const remaining = target - position;
     const settled = Math.abs(remaining) < .002;
-    position = settled || reduced.matches ? target : position + remaining * (1 - Math.exp(-delta / 88));
+    position = settled || reduced.matches ? target : position + remaining * (1 - Math.exp(-delta / 132));
     draw();
     if (settled || reduced.matches) {
       animationFrame = 0;
@@ -146,10 +149,10 @@
     if (!introducing) return;
     const start = performance.now();
     const run = now => {
-      const elapsed = now - start;
-      const dealing = elapsed < 1150 && !reduced.matches;
-      dealTime = dealing ? elapsed : null;
-      const progress = reduced.matches ? 1 : Math.min(1, Math.max(0, (elapsed - 1150) / 1570));
+      const elapsed = now - start - backdropLead;
+      const dealing = elapsed < dealDuration && !reduced.matches;
+      dealTime = dealing ? Math.max(0, elapsed) : null;
+      const progress = reduced.matches ? 1 : Math.min(1, Math.max(0, (elapsed - dealDuration) / spinDuration));
       position = entranceStart * (1 - progress) ** 3;
       if (progress === 1) {
         introducing = false;
@@ -170,17 +173,17 @@
         carousel.dataset.dragging = "";
         carousel.setPointerCapture(event.pointerId);
       }
-      if (gesture.dragging) move(-(event.clientX - gesture.x) / (cardWidth * .72));
+      if (gesture.dragging) move(-(event.clientX - gesture.x) / (cardWidth * 1.16));
       gesture.x = event.clientX;
       return;
     }
     if (event.pointerType === "touch") return;
-    if (event.target.closest(".orbit")) {
-      stopRing();
-      pointerX = undefined;
-      return;
+    if (!event.target.closest(".orbit") && pointerX !== undefined) {
+      const wanted = target - (event.clientX - pointerX) / (cardWidth * 1.5);
+      const maxLead = .29;
+      const next = Math.max(position - maxLead, Math.min(position + maxLead, wanted));
+      move(next - target);
     }
-    if (pointerX !== undefined) move(-(event.clientX - pointerX) / (cardWidth * .72));
     pointerX = event.clientX;
   });
   carousel.addEventListener("pointerleave", () => { pointerX = undefined; });
@@ -200,7 +203,7 @@
   window.addEventListener("pointercancel", release);
   carousel.addEventListener("wheel", event => {
     event.preventDefault();
-    move((Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY) / (cardWidth * .7));
+    move((Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY) / (cardWidth * 1.1));
   }, { passive: false });
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
