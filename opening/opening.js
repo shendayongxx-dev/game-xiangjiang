@@ -158,11 +158,13 @@
   }
 
   function startIntro() {
-    let activeSlide = -1;
+    let activeSlide = slides.findIndex(slide => slide.hasAttribute("data-visible"));
     const showSlide = index => {
       if (index === activeSlide) return;
+      const slide = slides[index];
+      if (!slide) return;
       slides[activeSlide]?.removeAttribute("data-visible");
-      slides[index].dataset.visible = "";
+      slide.dataset.visible = "";
       activeSlide = index;
     };
     if (!introducing) {
@@ -171,9 +173,10 @@
       return;
     }
     showSlide(0);
-    const start = performance.now();
+    let start;
     const run = now => {
-      const sinceStart = now - start;
+      start ??= now;
+      const sinceStart = Math.max(0, now - start);
       const elapsed = sinceStart - backdropLead;
       showSlide(reduced.matches ? slides.length - 1 : Math.min(slides.length - 1, Math.floor(sinceStart / slideDuration)));
       backdrop.toggleAttribute("data-slideshow", elapsed < 0 && !reduced.matches);
@@ -241,5 +244,5 @@
   }).observe(carousel);
   cardWidth = cards[0].offsetWidth;
   draw();
-  Promise.allSettled(slides.map(slide => slide.decode())).then(startIntro);
+  startIntro();
 })();

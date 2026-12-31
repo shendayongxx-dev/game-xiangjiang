@@ -4,14 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>字造长沙 · 开场</title>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="preload" as="image" href="assets/street-north.jpg">
+  <link rel="stylesheet" href="style.css?v=6">
   <script defer src="clues.js"></script>
-  <script defer src="opening.js?v=5"></script>
+  <script defer src="opening.js?v=6"></script>
 </head>
 <body>
   <main class="opening" aria-label="字造长沙开场">
     <div class="street-backdrop" data-slideshow aria-hidden="true">
-      <img class="street-slide" src="assets/street-north.jpg" alt="">
+      <img class="street-slide" src="assets/street-north.jpg" alt="" data-visible fetchpriority="high">
       <img class="street-slide" src="assets/street-old-town.jpg" alt="">
       <img class="street-slide" src="assets/street-fourth-route.jpg" alt="">
       <img class="street-slide" src="assets/street-oil-factory.jpg" alt="">
