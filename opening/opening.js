@@ -1,15 +1,20 @@
 (() => {
   "use strict";
   const clues = window.openingClues;
+  const opening = document.querySelector(".opening");
   const carousel = document.querySelector("#carousel");
   const ring = document.querySelector("#ring");
   const backdrop = document.querySelector(".street-backdrop");
-  const slides = [...backdrop.querySelectorAll(".street-slide")];
+  const streetTrack = backdrop.querySelector(".street-track");
+  const stripTrack = document.querySelector(".card-strip-track");
+  const title = document.querySelector(".street-title");
+  const mapButton = document.querySelector(".map-link");
+  const homeEntries = document.querySelector(".home-entries");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const stepAngle = .35;
   const entranceStart = -15;
-  const slideDuration = 840;
-  const backdropLead = slideDuration * slides.length;
+  const scrollDuration = 3300;
+  const backdropLead = scrollDuration + 400;
   const dealDuration = 1150;
   const spinDuration = 2600;
   const count = clues.length;
@@ -158,40 +163,98 @@
   }
 
   function startIntro() {
-    let activeSlide = slides.findIndex(slide => slide.hasAttribute("data-visible"));
-    const showSlide = index => {
-      if (index === activeSlide) return;
-      const slide = slides[index];
-      if (!slide) return;
-      slides[activeSlide]?.removeAttribute("data-visible");
-      slide.dataset.visible = "";
-      activeSlide = index;
-    };
     if (!introducing) {
-      showSlide(slides.length - 1);
+      streetTrack.style.setProperty("--street-shift", "-75%");
       backdrop.removeAttribute("data-slideshow");
+      mapButton.disabled = false;
       return;
     }
-    showSlide(0);
     let start;
     const run = now => {
       start ??= now;
       const sinceStart = Math.max(0, now - start);
       const elapsed = sinceStart - backdropLead;
-      showSlide(reduced.matches ? slides.length - 1 : Math.min(slides.length - 1, Math.floor(sinceStart / slideDuration)));
-      backdrop.toggleAttribute("data-slideshow", elapsed < 0 && !reduced.matches);
+      const scrolling = reduced.matches ? 1 : Math.min(1, sinceStart / scrollDuration);
+      streetTrack.style.setProperty("--street-shift", `${-75 * scrolling}%`);
+      if (backdrop.hasAttribute("data-slideshow") && (elapsed >= 0 || reduced.matches)) {
+        backdrop.removeAttribute("data-slideshow");
+      }
+      if (elapsed < 0 && !reduced.matches) {
+        requestAnimationFrame(run);
+        return;
+      }
       const dealing = elapsed < dealDuration && !reduced.matches;
       dealTime = dealing ? Math.max(0, elapsed) : null;
       const progress = reduced.matches ? 1 : Math.min(1, Math.max(0, (elapsed - dealDuration) / spinDuration));
       position = entranceStart * (1 - progress) ** 3;
       if (progress === 1) {
         introducing = false;
+        mapButton.disabled = false;
       }
       draw();
       if (progress < 1) requestAnimationFrame(run);
     };
     requestAnimationFrame(run);
   }
+
+  function revealTitle() {
+    stopRing();
+    const center = wrap(Math.round(position));
+    const gap = parseFloat(getComputedStyle(stripTrack).columnGap);
+    const pitch = cardWidth + gap;
+    const visibleCount = Math.ceil(opening.clientWidth / pitch) + 2;
+    const halfRow = Math.floor(visibleCount / 2);
+    const cycle = count * (count % 2 ? 2 : 1);
+    const row = document.createDocumentFragment();
+    const arrivals = [];
+
+    stripTrack.style.setProperty("--strip-count", cycle);
+    stripTrack.style.setProperty("--strip-duration", `${cycle * pitch / 43}s`);
+    stripTrack.style.setProperty("--strip-inset", `calc(50% - ${halfRow * pitch + cardWidth / 2}px)`);
+    for (let index = 0; index < cycle + visibleCount; index++) {
+      const card = cards[wrap(center + index - halfRow)];
+      const tile = document.createElement("div");
+      tile.className = "strip-card";
+      tile.toggleAttribute("data-hint", index % 2 === 1);
+      const stack = card.firstElementChild.cloneNode(true);
+      stack.querySelector(".card-copy").removeAttribute("id");
+      tile.append(stack);
+      row.append(tile);
+      if (index < visibleCount) {
+        const origin = card.hidden ? carousel : card;
+        arrivals.push({ tile, origin: origin.getBoundingClientRect(), angle: card.hidden ? 0 : angleFor(Number(card.dataset.card)) });
+      }
+    }
+    stripTrack.append(row);
+    carousel.inert = true;
+    title.removeAttribute("aria-hidden");
+    opening.dataset.phase = "reveal";
+
+    if (reduced.matches) return;
+    const animations = arrivals.map(({ tile, origin, angle }) => {
+      const destination = tile.getBoundingClientRect();
+      const x = origin.left + origin.width / 2 - destination.left - destination.width / 2;
+      const y = origin.top + origin.height / 2 - destination.top - destination.height / 2;
+      const scale = Math.min(1, origin.height / destination.height);
+      return tile.animate([
+        { transform: `translate(${x}px, ${y}px) perspective(900px) rotateY(${angle}rad) scale(${scale})`, opacity: .78 },
+        { transform: "translate(0, 0) perspective(900px) rotateY(0) scale(1)", opacity: 1 }
+      ], { duration: 790, easing: "cubic-bezier(.18,.7,.3,1)" }).finished;
+    });
+    Promise.all(animations).then(() => {
+      if (opening.dataset.phase === "reveal") stripTrack.dataset.scrolling = "";
+    });
+  }
+
+  mapButton.addEventListener("click", () => {
+    if (opening.dataset.phase === "ring") {
+      revealTitle();
+    } else if (opening.dataset.phase === "reveal") {
+      opening.dataset.phase = "home";
+      homeEntries.hidden = false;
+      title.focus({ preventScroll: true });
+    }
+  });
 
   carousel.addEventListener("pointermove", event => {
     if (introducing || !gesture || event.pointerId !== gesture.id) return;
@@ -230,6 +293,7 @@
   window.addEventListener("pointerup", release);
   window.addEventListener("pointercancel", release);
   document.addEventListener("keydown", event => {
+    if (opening.dataset.phase !== "ring") return;
     if (event.key === "Escape") {
       closeCard();
       return;
