@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>字造长沙 · 开场</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="clues.js"></script>
+  <script defer src="opening.js"></script>
+</head>
+<body>
+  <main class="opening" aria-label="字造长沙开场">
+    <div id="carousel" class="carousel" role="region" aria-label="线索卡片转盘">
+      <div id="ring" class="ring"></div>
+    </div>
+    <div class="controls">
+      <button type="button" id="previous" aria-label="上一张">←</button>
+      <p>移动鼠标或滑动 · 点击翻开</p>
+      <button type="button" id="next" aria-label="下一张">→</button>
+    </div>
+  </main>
+  <dialog id="reader" aria-label="线索提示">
+    <button type="button" id="close" aria-label="合上卡片">×</button>
+    <div id="flight" class="flight"></div>
+  </dialog>
+</body>
+</html>
