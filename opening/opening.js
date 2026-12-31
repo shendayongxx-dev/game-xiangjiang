@@ -3,10 +3,13 @@
   const clues = window.openingClues;
   const carousel = document.querySelector("#carousel");
   const ring = document.querySelector("#ring");
+  const backdrop = document.querySelector(".street-backdrop");
+  const slides = [...backdrop.querySelectorAll(".street-slide")];
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const stepAngle = .35;
   const entranceStart = -15;
-  const backdropLead = 370;
+  const slideDuration = 840;
+  const backdropLead = slideDuration * slides.length;
   const dealDuration = 1150;
   const spinDuration = 2600;
   const count = clues.length;
@@ -15,8 +18,8 @@
   let animationFrame = 0;
   let selected;
   let introducing = !reduced.matches;
-  let pointerX;
   let gesture;
+  let momentum = 0;
   let skipClick = false;
   let cardWidth = 1;
   let lastFrame;
@@ -105,9 +108,17 @@
   function frame(now) {
     const delta = Math.min(40, now - (lastFrame ?? now - 16));
     lastFrame = now;
+    if (Math.abs(momentum) >= .0001 && !reduced.matches) {
+      const friction = Math.exp(-delta / 280);
+      target += momentum * 280 * (1 - friction);
+      momentum *= friction;
+    } else {
+      momentum = 0;
+    }
     const remaining = target - position;
-    const settled = Math.abs(remaining) < .002;
-    position = settled || reduced.matches ? target : position + remaining * (1 - Math.exp(-delta / 132));
+    const settled = Math.abs(remaining) < .002 && !momentum;
+    const response = gesture?.dragging ? 45 : 95;
+    position = settled || reduced.matches ? target : position + remaining * (1 - Math.exp(-delta / response));
     draw();
     if (settled || reduced.matches) {
       animationFrame = 0;
@@ -126,6 +137,7 @@
     animationFrame = 0;
     lastFrame = undefined;
     target = position;
+    momentum = 0;
   }
 
   function toggleCard(card) {
@@ -146,17 +158,31 @@
   }
 
   function startIntro() {
-    if (!introducing) return;
+    let activeSlide = -1;
+    const showSlide = index => {
+      if (index === activeSlide) return;
+      slides[activeSlide]?.removeAttribute("data-visible");
+      slides[index].dataset.visible = "";
+      activeSlide = index;
+    };
+    if (!introducing) {
+      showSlide(slides.length - 1);
+      backdrop.removeAttribute("data-slideshow");
+      return;
+    }
+    showSlide(0);
     const start = performance.now();
     const run = now => {
-      const elapsed = now - start - backdropLead;
+      const sinceStart = now - start;
+      const elapsed = sinceStart - backdropLead;
+      showSlide(reduced.matches ? slides.length - 1 : Math.min(slides.length - 1, Math.floor(sinceStart / slideDuration)));
+      backdrop.toggleAttribute("data-slideshow", elapsed < 0 && !reduced.matches);
       const dealing = elapsed < dealDuration && !reduced.matches;
       dealTime = dealing ? Math.max(0, elapsed) : null;
       const progress = reduced.matches ? 1 : Math.min(1, Math.max(0, (elapsed - dealDuration) / spinDuration));
       position = entranceStart * (1 - progress) ** 3;
       if (progress === 1) {
         introducing = false;
-        pointerX = undefined;
       }
       draw();
       if (progress < 1) requestAnimationFrame(run);
@@ -165,46 +191,41 @@
   }
 
   carousel.addEventListener("pointermove", event => {
-    if (introducing) return;
-    if (gesture && event.pointerId === gesture.id) {
-      if (!gesture.dragging && Math.abs(event.clientX - gesture.start) > 8) {
-        gesture.dragging = true;
-        skipClick = true;
-        carousel.dataset.dragging = "";
-        carousel.setPointerCapture(event.pointerId);
-      }
-      if (gesture.dragging) move(-(event.clientX - gesture.x) / (cardWidth * 1.16));
-      gesture.x = event.clientX;
-      return;
+    if (introducing || !gesture || event.pointerId !== gesture.id) return;
+    if (!gesture.dragging && Math.abs(event.clientX - gesture.start) > 8) {
+      gesture.dragging = true;
+      skipClick = true;
+      carousel.dataset.dragging = "";
+      carousel.setPointerCapture(event.pointerId);
     }
-    if (event.pointerType === "touch") return;
-    if (!event.target.closest(".orbit") && pointerX !== undefined) {
-      const wanted = target - (event.clientX - pointerX) / (cardWidth * 1.5);
-      const maxLead = .29;
-      const next = Math.max(position - maxLead, Math.min(position + maxLead, wanted));
-      move(next - target);
+    if (gesture.dragging) {
+      const amount = -(event.clientX - gesture.x) / (cardWidth * .92);
+      const delta = Math.max(8, event.timeStamp - gesture.time);
+      const speed = Math.max(-.022, Math.min(.022, amount / delta));
+      gesture.speed = gesture.speed * .34 + speed * .66;
+      move(amount);
     }
-    pointerX = event.clientX;
+    gesture.x = event.clientX;
+    gesture.time = event.timeStamp;
   });
-  carousel.addEventListener("pointerleave", () => { pointerX = undefined; });
   carousel.addEventListener("pointerdown", event => {
     skipClick = false;
     if (introducing || event.button !== 0) return;
     stopRing();
-    gesture = { id: event.pointerId, x: event.clientX, start: event.clientX, dragging: false };
+    gesture = { id: event.pointerId, x: event.clientX, start: event.clientX, time: event.timeStamp, speed: 0, dragging: false };
   });
   function release(event) {
     if (gesture?.id !== event.pointerId) return;
+    const idle = Math.max(0, event.timeStamp - gesture.time);
+    if (gesture.dragging && event.type === "pointerup" && idle < 145 && !reduced.matches) {
+      momentum = gesture.speed * Math.exp(-idle / 78);
+      if (!animationFrame) animationFrame = requestAnimationFrame(frame);
+    }
     gesture = undefined;
-    pointerX = undefined;
     delete carousel.dataset.dragging;
   }
   window.addEventListener("pointerup", release);
   window.addEventListener("pointercancel", release);
-  carousel.addEventListener("wheel", event => {
-    event.preventDefault();
-    move((Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY) / (cardWidth * 1.1));
-  }, { passive: false });
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
       closeCard();
@@ -220,5 +241,5 @@
   }).observe(carousel);
   cardWidth = cards[0].offsetWidth;
   draw();
-  startIntro();
+  Promise.allSettled(slides.map(slide => slide.decode())).then(startIntro);
 })();

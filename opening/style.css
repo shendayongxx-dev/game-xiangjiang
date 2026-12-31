@@ -30,44 +30,19 @@ button:focus-visible { outline: 2px solid #df2129; outline-offset: 5px; }
     radial-gradient(ellipse at 50% 47%, #fff9 3%, #fff4 35%, #fff0 68%),
     linear-gradient(180deg, #fff 0%, #fff2 26%, #fff0 56%, #fff9 82%, #fff 99%);
 }
-.street-wash, .street-glimpse { position: absolute; background-repeat: no-repeat; }
-.street-wash {
-  inset: -12% -15% -9%;
-  background-image: url("assets/street-oil-factory.jpg");
-  background-size: cover;
-  background-position: 52% 46%;
-  opacity: .19;
+.street-slide {
+  position: absolute;
+  inset: -12% -15%;
+  width: 130%;
+  height: 124%;
+  object-fit: cover;
+  object-position: 52% 46%;
+  opacity: 0;
   mask-image: radial-gradient(ellipse at 50% 48%, #000 15%, #000d 43%, transparent 72%);
-  animation: street-settle 2100ms ease-out both;
+  transition: opacity 470ms ease-in-out;
 }
-.street-glimpse {
-  top: 5%;
-  width: 67%;
-  height: 83%;
-  background-size: cover;
-  mask-image: radial-gradient(ellipse at center, #000 9%, #000b 38%, transparent 70%);
-  animation: street-glimpse 1520ms ease-in-out both;
-}
-.street-glimpse-left {
-  left: -9%;
-  background-image: url("assets/street-north.jpg");
-  background-position: 67% 40%;
-}
-.street-glimpse-right {
-  right: -9%;
-  background-image: url("assets/street-old-town.jpg");
-  background-position: 32% 61%;
-  animation-delay: 190ms;
-}
-@keyframes street-settle {
-  0% { opacity: 0; }
-  25%, 40% { opacity: .35; }
-  100% { opacity: .19; }
-}
-@keyframes street-glimpse {
-  0%, 100% { opacity: 0; }
-  27%, 47% { opacity: .43; }
-}
+.street-slide[data-visible] { opacity: .19; }
+.street-backdrop[data-slideshow] .street-slide[data-visible] { opacity: .66; }
 .carousel {
   position: absolute;
   inset: 0;
@@ -175,6 +150,5 @@ button:focus-visible { outline: 2px solid #df2129; outline-offset: 5px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .card-stack { transition: none; }
-  .street-wash { animation: none; }
-  .street-glimpse { display: none; }
+  .street-slide { transition: none; }
 }
