@@ -1,8 +1,9 @@
 # 字造长沙 · 湘江2035
 
-- [开场首页](opening/index.html)　发牌成圈，点卡片原位翻开提示，从底部入口开启谜底地图。
-- [谜底广场](square/index.html)　选择街区、浏览整页谜面并翻开海报。
-- [字卡卡册](square/cards.html)　浏览四个街区的逐字线索卡。
-- [谜面地图](riddles/index.html)　四个街区的地图、逐字翻卡和模拟收集。
+**[在线预览完整流程 · 从开场开始](https://shendayongxx-dev.github.io/game-xiangjiang/)**
 
-克隆仓库后可直接在浏览器打开开场首页，各页面通过相对链接相连。
+开场动画 → 点击两次「开启谜底地图」→ 首页「谜底广场」→ 选择街区 → 翻看海报 → 「进入谜底」。
+
+也可以直接打开[谜底广场](https://shendayongxx-dev.github.io/game-xiangjiang/square/)或[字卡卡册](https://shendayongxx-dev.github.io/game-xiangjiang/square/cards.html)。
+
+克隆仓库后，也可用浏览器打开根目录的 `index.html`。
