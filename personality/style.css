@@ -163,6 +163,9 @@
   animation: mist-in 720ms 4.34s ease-out both;
 }
 .test-start {
+  display: inline-grid;
+  place-items: center;
+  text-decoration: none;
   min-width: clamp(125px, 10vw, 230px);
   min-height: clamp(44px, 6.6dvh, 72px);
   padding: .4em 1.3em;
@@ -174,19 +177,6 @@
   cursor: pointer;
 }
 .test-start:hover { background: #4a3a36; }
-.test-status {
-  position: absolute;
-  top: 100%;
-  width: max-content;
-  left: 50%;
-  margin: 8px 0 0;
-  transform: translateX(-50%);
-  padding: 5px 10px;
-  border-radius: 9px;
-  background: #fffffff2;
-  font-size: 14px;
-}
-.test-status:empty { padding: 0; }
 @media (max-aspect-ratio: 1/1) {
   .scene { width: 210vw; }
   .screen, .screen::after { background-size: cover; background-position: 57% center; }

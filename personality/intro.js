@@ -11,7 +11,4 @@
   peek.addEventListener("click", startPeek);
   dot.addEventListener("animationend", () => delete dot.dataset.peeking);
 
-  document.querySelector(".test-start").addEventListener("click", () => {
-    document.querySelector(".test-status").textContent = "测试题目准备中";
-  });
 })();
