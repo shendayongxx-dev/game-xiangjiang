@@ -211,7 +211,7 @@ window.personalityQuestions = {
           "axis": "H",
           "label": "它独有的历史与文化",
           "internalLabel": "地方文化",
-          "image": "assets/questions/q06-h.jpg",
+          "image": "assets/questions/q06-h.png",
           "imageBrief": "能体现地方历史文化的建筑、街景或文化细节",
           "alt": "它独有的历史与文化",
           "subtitle": "这座城市从哪里来，以及它留下了怎样的文化故事"
@@ -221,7 +221,7 @@ window.personalityQuestions = {
           "axis": "L",
           "label": "在这里感受到的人情味与生活感",
           "internalLabel": "生活温度",
-          "image": "assets/questions/q06-l.jpg",
+          "image": "assets/questions/q06-l.png",
           "imageBrief": "街头日常场景，有生活痕迹及自然互动，避免摆拍",
           "alt": "在这里感受到的人情味与生活感",
           "subtitle": "真实的人、普通的生活，以及与城市之间的情感联系"
@@ -231,7 +231,7 @@ window.personalityQuestions = {
           "axis": "C",
           "label": "它带给我的惊喜与新的可能性",
           "internalLabel": "新鲜感",
-          "image": "assets/questions/q06-c.jpg",
+          "image": "assets/questions/q06-c.png",
           "imageBrief": "有创意的街道和公共空间，让人愿意再次发现",
           "alt": "它带给我的惊喜与新的可能性",
           "subtitle": "那些新鲜、有趣、打破原有认知的发现"

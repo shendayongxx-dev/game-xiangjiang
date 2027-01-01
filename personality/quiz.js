@@ -23,9 +23,9 @@
       modes: [["007", "在热闹的街头，收集那些有趣的生活灵感"], ["006", "试着慢一点，听听城市过去的故事"], ["009", "不做攻略，让下一个转角决定你的旅程"]]
     }
   };
-  const modeLabels = [["♡", "同频探索"], ["⤨", "反差探索"], ["⌖", "未知探索"]];
-  const cardFan = `<div class="result-fan" aria-hidden="true">${["red", "light", "light"].map(asset =>
-    `<div class="result-card"><img src="../opening/assets/logo-${asset}.png" alt=""></div>`).join("")}</div>`;
+  const modeLabels = [["similar", "同频探索"], ["contrast", "反差探索"], ["unknown", "未知探索"]];
+  const cardFan = `<div class="result-fan" aria-hidden="true">${["red", "dark", "black"].map(asset =>
+    `<div class="result-card"><img src="assets/result/card-logo-${asset}.png" alt=""></div>`).join("")}</div>`;
 
   function read(key) {
     try {
@@ -141,7 +141,7 @@
     show("result", `
       <section class="result-panel" data-persona="${persona.id}" style="--accent:${persona.accent}">
         <div class="result-center">
-          <h1 class="result-title" tabindex="-1">${persona.name}</h1>
+          <h1 class="result-title" tabindex="-1"><img src="assets/result/title-${persona.id.toLowerCase()}.svg" alt="${persona.name}"></h1>
           <p class="result-quote">${profile.quote}</p>
           <p class="result-description">${profile.copy}</p>
           <section class="axis-panel">
@@ -157,12 +157,12 @@
           ${cardFan}
           <button type="button" class="quiz-back-step retake">重新测试</button>
         </div>
-        <button type="button" class="open-modes" aria-controls="exploration-modes" aria-expanded="false">开始探索 <span>→</span></button>
+        <button type="button" class="open-modes" aria-controls="exploration-modes" aria-expanded="false">开启探索 <img src="assets/result/explore-arrow.svg" alt=""></button>
         <aside class="mode-drawer" id="exploration-modes" hidden>
           <h2 tabindex="-1">选择你的探索模式</h2>
           ${profile.modes.map(([map, copy], index) => `
             <a class="mode-link" href="../riddles/index.html#${map}">
-              <span class="mode-icon" aria-hidden="true">${modeLabels[index][0]}</span>
+              <img class="mode-icon" src="assets/result/mode-${modeLabels[index][0]}.svg" alt="">
               <span><strong>${modeLabels[index][1]}</strong><small>${copy}</small></span>
             </a>`).join("")}
         </aside>
@@ -178,11 +178,14 @@
     open.addEventListener("click", () => {
       drawer.hidden = !drawer.hidden;
       open.setAttribute("aria-expanded", String(!drawer.hidden));
-      if (!drawer.hidden) drawer.querySelector("h2").focus();
+      open.hidden = !drawer.hidden;
+      if (!drawer.hidden) drawer.querySelector("h2").focus({ preventScroll: matchMedia("(min-width: 1051px)").matches });
     });
     drawer.addEventListener("keydown", event => {
       if (event.key === "Escape") {
-        open.click();
+        drawer.hidden = true;
+        open.hidden = false;
+        open.setAttribute("aria-expanded", "false");
         open.focus();
       }
     });
