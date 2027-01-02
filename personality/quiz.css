@@ -145,6 +145,25 @@
 .result-card:first-child { transform: translate(-75%, 7%) rotate(-15deg); }
 .result-card:nth-child(2) { z-index: 1; background: #303030; }
 .result-card:last-child { transform: translate(75%, 7%) rotate(15deg); }
+.result-panel .result-fan {
+  --card-width: min(30vw, 24dvh, 278px);
+  width: calc(3.02 * var(--card-width));
+  height: calc(1.73 * var(--card-width) + 8px);
+  position: relative;
+  left: 50%;
+  translate: -50% 0;
+  margin-inline: 0;
+  padding-top: 8px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .result-panel .result-fan {
+    --card-width: min(25vw, 24dvh, 278px);
+    width: calc(3.58 * var(--card-width));
+  }
+  .result-panel .result-card { transition: transform 560ms cubic-bezier(.24, .76, .26, 1); }
+  .result-panel .result-fan:hover .result-card:first-child { transform: translate(-105%, 9%) rotate(-21deg); }
+  .result-panel .result-fan:hover .result-card:last-child { transform: translate(105%, 9%) rotate(21deg); }
+}
 .retake { margin-top: 4px; }
 .open-modes, .mode-drawer { position: absolute; }
 .open-modes {
@@ -216,5 +235,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .question-panel, .result-panel, .loading-panel, .mode-drawer, .loading-panel .result-fan, .waiting-dots span { animation: none; }
-  .quiz-option { transition: none; }
+  .quiz-option, .result-panel .result-card { transition: none; }
 }
