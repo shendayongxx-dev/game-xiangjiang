@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>字造长沙 · 湘江2035</title>
   <link rel="stylesheet" href="style.css?v=10">
-  <link rel="stylesheet" href="geo-map.css?v=3">
+  <link rel="stylesheet" href="geo-map.css?v=4">
   <script defer src="data.js?v=3"></script>
   <script defer src="geodata.js?v=2"></script>
-  <script defer src="geo-map.js?v=3"></script>
+  <script defer src="geo-map.js?v=4"></script>
   <script defer src="riddles.js?v=13"></script>
 </head>
 <body>
@@ -41,17 +41,19 @@
           <button class="geo-brand-peek" type="button" aria-label="让句号躲一下"></button>
         </div>
         <div class="geo-map">
-        <svg class="geo-canvas" tabindex="0" aria-label="街区地图，方向键平移，加减键缩放"></svg>
+        <svg class="geo-canvas" tabindex="0" aria-label="街区地图，回车进入全屏，方向键平移，加减键缩放"></svg>
         <div class="geo-tools">
           <button type="button" data-geo-zoom="1" aria-label="放大">+</button>
           <button type="button" data-geo-zoom="-1" aria-label="缩小">−</button>
           <button type="button" data-geo-reset>回到街区</button>
+          <button type="button" data-geo-full aria-pressed="false">全屏地图</button>
         </div>
         <p class="geo-map-error" hidden>底图暂未加载，仍可查看已收集的字片。</p>
         <a class="geo-attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
         </div>
         <button type="button" class="geo-poster" data-geo-close aria-label="返回街区谜面"><img alt=""></button>
         <img class="geo-stamp" src="assets/geo/complete-stamp.png" alt="已完成谜底寻找" hidden>
+        <div class="geo-confetti" aria-hidden="true"></div>
       </section>
       <aside class="geo-info">
         <div class="geo-info-heading">

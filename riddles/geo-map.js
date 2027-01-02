@@ -10,6 +10,8 @@
     const landingCard = dialog.querySelector(".geo-landing-card");
     const cover = dialog.querySelector(".geo-poster img");
     const stamp = dialog.querySelector(".geo-stamp");
+    const confetti = dialog.querySelector(".geo-confetti");
+    const fullButton = dialog.querySelector("[data-geo-full]");
     const brand = dialog.querySelector(".geo-brand");
     const peek = brand.querySelector("button");
     const dot = brand.querySelector(".geo-brand-dot");
@@ -24,6 +26,32 @@
     const peekAt = () => { if (!reduced.matches) dot.dataset.peeking = ""; };
     for (const event of ["pointerenter", "click"]) peek.addEventListener(event, peekAt);
     dot.addEventListener("animationend", () => delete dot.dataset.peeking);
+    stamp.addEventListener("animationend", () => delete dialog.dataset.justCompleted);
+    confetti.addEventListener("animationend", event => event.target.remove());
+
+    function setFullMap(enabled, focus = true) {
+      dialog.toggleAttribute("data-full-map", enabled);
+      delete dialog.dataset.fullDetail;
+      fullButton.textContent = enabled ? "退出全屏" : "全屏地图";
+      fullButton.setAttribute("aria-pressed", String(enabled));
+      setView();
+      if (focus) fullButton.focus({ preventScroll: true });
+    }
+
+    function celebrateCompletion() {
+      if (reduced.matches) return;
+      dialog.dataset.justCompleted = "";
+      const colors = ["#b33826", "#e75b47", "#eeaa37", "#eacb77", "#fff5df", "#343434"];
+      for (let i = 0; i < 20; i++) {
+        const ribbon = node("span");
+        const angle = (i / 20) * Math.PI * 2;
+        ribbon.style.setProperty("--x", Math.cos(angle) * (55 + (i % 4) * 24) + "px");
+        ribbon.style.setProperty("--y", Math.sin(angle) * (42 + (i % 5) * 16) + "px");
+        ribbon.style.setProperty("--spin", (i % 2 ? 1 : -1) * (166 + i * 17) + "deg");
+        ribbon.style.setProperty("--color", colors[i % colors.length]);
+        confetti.append(ribbon);
+      }
+    }
 
     function svgGroup() {
       return document.createElementNS("http://www.w3.org/2000/svg", "g");
@@ -72,6 +100,7 @@
     }
 
     function dismissDetail() {
+      delete dialog.dataset.fullDetail;
       detail.hidden = true;
       detail.replaceChildren();
       list.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
@@ -81,6 +110,7 @@
 
     function showDetail(tile, focus = true) {
       if (!found.has(tile.key)) return;
+      if (dialog.hasAttribute("data-full-map")) dialog.dataset.fullDetail = "";
       const record = geo.tiles[tile.key];
       restoreDetail = document.activeElement;
       for (const item of list.querySelectorAll("[data-key]")) {
@@ -239,6 +269,7 @@
             return;
           }
           restoreDetail = marker;
+          if (dialog.hasAttribute("data-full-map")) dialog.dataset.fullDetail = "";
           const back = button("返回地图", dismissDetail);
           detail.replaceChildren(back, node("h3", "同一采集位置"));
           for (const record of group) {
@@ -279,7 +310,8 @@
       dialog.querySelector(".geo-progress").textContent = `已收集 ${collected.length}/${tiles.length}${pending ? ` · 待校对 ${pending}` : ""}`;
       dialog.querySelector(".geo-guide").textContent = mode === "landing"
         ? (mapped.some(record => record.tileKey === tile.key) ? `「${tile.c}」已收集 · 已归位` : `「${tile.c}」已收集，位置待校对`)
-        : (complete ? "字点连线 · 非步行导航" : (collected.length ? "" : "找到第一个字，它就会回到地图上的真实位置。"));
+        : (collected.length ? "" : "找到第一个字，它就会回到地图上的真实位置。");
+      fullButton.hidden = mode === "landing";
       landingCard.replaceChildren();
       landingCard.hidden = true;
       detail.hidden = true;
@@ -326,6 +358,9 @@
       }
       if (!dialog.open) return;
       dialog.close();
+      setFullMap(false, false);
+      delete dialog.dataset.justCompleted;
+      confetti.replaceChildren();
       restoreFocus?.focus({ preventScroll: true });
     }
 
@@ -368,7 +403,10 @@
       if (landing !== run) return;
       for (const animation of run.animations) animation.cancel();
       landing = null;
-      if (complete) open(id, "complete", tile);
+      if (complete) {
+        open(id, "complete", tile);
+        celebrateCompletion();
+      }
       else close();
     }
 
@@ -384,17 +422,23 @@
       setView();
     }
     for (const control of dialog.querySelectorAll("[data-geo-close]")) control.addEventListener("click", close);
+    fullButton.addEventListener("click", () => setFullMap(!dialog.hasAttribute("data-full-map")));
+    function back() {
+      if (dialog.hasAttribute("data-full-map")) {
+        if (dialog.hasAttribute("data-full-detail")) dismissDetail();
+        else setFullMap(false);
+      } else if (!detail.hidden) dismissDetail();
+      else close();
+    }
     dialog.addEventListener("keydown", event => {
       if (event.key !== "Escape") return;
       event.preventDefault();
       event.stopPropagation();
-      if (!detail.hidden) dismissDetail();
-      else close();
+      back();
     });
     dialog.addEventListener("cancel", event => {
       event.preventDefault();
-      if (!detail.hidden) dismissDetail();
-      else close();
+      back();
     });
     new ResizeObserver(setView).observe(canvas);
     dialog.querySelector("[data-geo-reset]").addEventListener("click", () => { viewport = { ...initial }; setView(); });
@@ -409,18 +453,29 @@
     }, { passive: false });
     canvas.addEventListener("pointerdown", event => {
       if (event.button !== 0 || event.target.closest(".geo-point")) return;
-      drag = { x: event.clientX, y: event.clientY, id: event.pointerId };
+      drag = { x: event.clientX, y: event.clientY, id: event.pointerId, moved: false };
       canvas.setPointerCapture(event.pointerId);
     });
     canvas.addEventListener("pointermove", event => {
       if (drag?.id !== event.pointerId) return;
+      if (!drag.moved && Math.hypot(drag.x - event.clientX, drag.y - event.clientY) < 6) return;
+      drag.moved = true;
       const scale = canvas.getScreenCTM().a;
       pan((drag.x - event.clientX) / scale, (drag.y - event.clientY) / scale);
       Object.assign(drag, { x: event.clientX, y: event.clientY });
     });
+    canvas.addEventListener("pointerup", event => {
+      if (drag?.id !== event.pointerId || drag.moved || fullButton.hidden || dialog.hasAttribute("data-full-map")) return;
+      setFullMap(true);
+    });
     canvas.addEventListener("lostpointercapture", () => { drag = null; });
     canvas.addEventListener("keydown", event => {
       if (event.target !== canvas) return;
+      if (event.key === "Enter" && !fullButton.hidden) {
+        event.preventDefault();
+        fullButton.click();
+        return;
+      }
       const step = viewport.width / 8;
       const offsets = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
       if (Object.hasOwn(offsets, event.key)) pan(...offsets[event.key]);
