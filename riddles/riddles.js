@@ -648,7 +648,18 @@
   function readLocation() {
     const hash = location.hash.slice(1);
     const page = Object.hasOwn(labels, hash) ? hash : "006";
-    squareExit.href = `../square/index.html#${page}`;
+    const params = new URLSearchParams(location.search);
+    if (params.get("from") === "explore") {
+      const returnTo = new URLSearchParams({
+        persona: params.get("persona") ?? "",
+        mode: params.get("mode") ?? "",
+        map: page
+      });
+      squareExit.href = `../personality/explore.html?${returnTo}`;
+      squareExit.textContent = "← 返回探索谜底";
+    } else {
+      squareExit.href = `../square/index.html#${page}`;
+    }
     showPage(page);
   }
   window.addEventListener("hashchange", readLocation);

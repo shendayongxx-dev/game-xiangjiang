@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>城市探索 · 字造长沙</title>
+  <link rel="stylesheet" href="../opening/style.css?v=10">
+  <link rel="stylesheet" href="../square/style.css?v=3">
+  <link rel="stylesheet" href="quiz.css?v=3">
+  <link rel="stylesheet" href="explore.css">
+  <script defer src="question-bank.js?v=2"></script>
+  <script defer src="exploration-routes.js"></script>
+  <script defer src="../riddles/data.js?v=3"></script>
+  <script defer src="../square/deck.js"></script>
+  <script defer src="explore.js"></script>
+</head>
+<body class="quiz-page explore-page">
+  <a class="quiz-back" href="quiz.html?modes=1"><img src="../opening/assets/home-back.png" alt="">选择探索模式</a>
+  <main class="explore">
+    <header class="explore-heading" hidden>
+      <h1 class="result-title"></h1>
+      <p class="explore-mode"></p>
+    </header>
+    <section class="deck" aria-label="探索谜底" hidden>
+      <div class="deck-stack"></div>
+      <div class="deck-entry">
+        <a class="enter-riddle">进入谜底</a>
+        <button class="enter-riddle" type="button" disabled hidden>进入谜底</button>
+      </div>
+      <div class="deck-controls">
+        <button type="button" data-step="-1" aria-label="上一张谜底">←</button>
+        <span role="status" class="deck-status"></span>
+        <button type="button" data-step="1" aria-label="下一张谜底">→</button>
+      </div>
+    </section>
+    <p class="explore-empty" hidden>请先选择一种探索模式。</p>
+  </main>
+</body>
+</html>

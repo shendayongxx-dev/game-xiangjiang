@@ -1,0 +1,54 @@
+.explore-page {
+  padding: clamp(82px, 15.6dvh, 154px) 0 25px;
+  overflow-x: clip;
+}
+.explore-page .quiz-back { z-index: 4; }
+.explore-heading { text-align: center; }
+.explore-heading .result-title { min-height: 0; }
+.explore-mode {
+  margin: clamp(12px, 2.2dvh, 28px) 0 0;
+  font-size: clamp(23px, 2.08vw, 40px);
+  font-weight: 400;
+}
+.explore .deck {
+  position: relative;
+  inset: auto;
+  transform: none;
+  width: min(42.55vw, 92dvh);
+  margin: clamp(21px, 4.5dvh, 43px) auto 0;
+}
+.explore .deck-card[data-depth="1"],
+.explore .deck-card[data-depth="2"] {
+  transform: translate(var(--side), 4.4%) scale(.734);
+  box-shadow: none;
+}
+.explore .deck-card[data-depth="1"] { --side: -47%; }
+.explore .deck-card[data-depth="2"] { --side: 47%; }
+.explore .deck-card:not([data-depth="0"]) .deck-faces { background: #adacab; }
+.explore .deck-face { box-shadow: none; }
+.explore .deck-card, .explore .enter-riddle { font-weight: 400; }
+.explore .deck-clue { inset-inline: 24%; }
+.explore .enter-riddle {
+  min-width: clamp(132px, 10vw, 190px);
+  min-height: clamp(44px, 6.7dvh, 59px);
+}
+.explore .deck-card:nth-child(1) { animation: explore-reveal 1.05s .12s ease-out both; }
+.explore .deck-card:nth-child(2) { --entrance: -38vw; }
+.explore .deck-card:nth-child(3) { --entrance: 38vw; }
+.explore .deck-card:nth-child(n+2) { animation: explore-arrive 1.12s cubic-bezier(.2,.75,.24,1) both; }
+.explore-empty { text-align: center; }
+@keyframes explore-reveal { from { opacity: 0; } }
+@keyframes explore-arrive { from { translate: var(--entrance) 0; opacity: 0; } }
+@media (max-width: 760px) {
+  .explore .deck { width: 76vw; }
+  .explore .deck-stack { min-height: 215px; }
+  .explore .deck-card[data-depth="1"] { --side: -19%; }
+  .explore .deck-card[data-depth="2"] { --side: 19%; }
+  .explore .deck-logo { top: 6%; }
+  .explore .deck-title { inset-block-start: 34%; }
+  .explore .deck-clue { inset: 52% 13% auto; }
+  .explore .deck-placeholder .deck-clue { inset-block-start: 80%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .explore .deck-stack .deck-card { animation: none; }
+}

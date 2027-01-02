@@ -10,20 +10,19 @@
     HL: {
       quote: "一座城市最动人的故事，藏在普通人的日常里。",
       copy: "你总能在一座城市的旧街巷中，发现那些被时间留下来的生活痕迹。",
-      modes: [["006", "沿着熟悉的烟火气，寻找城市的旧时记忆"], ["008", "暂别旧时光，去看看城市正在发生的新故事"], ["007", "去一条未曾走过的街道，拾起陌生的城市记忆"]]
+      modes: { similarity: "沿着熟悉的烟火气，寻找城市的旧时记忆", contrast: "暂别旧时光，去看看城市正在发生的新故事", unknown: "去一条未曾走过的街道，拾起陌生的城市记忆" }
     },
     HC: {
       quote: "旧故事从未结束，只是换了一种方式继续。",
       copy: "你喜欢穿梭于城市的过去与现在，在传统和创意的碰撞中发现新的可能。",
-      modes: [["008", "在时间的交界处，寻找新旧相遇的痕迹"], ["009", "放下对设计的期待，感受未经修饰的城市日常"], ["007", "走向没有预告的下一站，让城市自己讲述故事"]]
+      modes: { similarity: "在时间的交界处，寻找新旧相遇的痕迹", contrast: "放下对设计的期待，感受未经修饰的城市日常", unknown: "走向没有预告的下一站，让城市自己讲述故事" }
     },
     LC: {
       quote: "好玩的城市，从来不只有一种走法。",
       copy: "你善于在平凡的城市生活中寻找新鲜感，让每一个不经意的转角成为惊喜。",
-      modes: [["007", "在热闹的街头，收集那些有趣的生活灵感"], ["006", "试着慢一点，听听城市过去的故事"], ["009", "不做攻略，让下一个转角决定你的旅程"]]
+      modes: { similarity: "在热闹的街头，收集那些有趣的生活灵感", contrast: "试着慢一点，听听城市过去的故事", unknown: "不做攻略，让下一个转角决定你的旅程" }
     }
   };
-  const modeLabels = [["similar", "同频探索"], ["contrast", "反差探索"], ["unknown", "未知探索"]];
   const cardFan = `<div class="result-fan" aria-hidden="true">${["red", "dark", "black"].map(asset =>
     `<div class="result-card"><img src="assets/result/card-logo-${asset}.png" alt=""></div>`).join("")}</div>`;
 
@@ -160,10 +159,10 @@
         <button type="button" class="open-modes" aria-controls="exploration-modes" aria-expanded="false">开启探索 <img src="assets/result/explore-arrow.svg" alt=""></button>
         <aside class="mode-drawer" id="exploration-modes" hidden>
           <h2 tabindex="-1">选择你的探索模式</h2>
-          ${profile.modes.map(([map, copy], index) => `
-            <a class="mode-link" href="../riddles/index.html#${map}">
-              <img class="mode-icon" src="assets/result/mode-${modeLabels[index][0]}.svg" alt="">
-              <span><strong>${modeLabels[index][1]}</strong><small>${copy}</small></span>
+          ${Object.entries(window.explorationModes).map(([id, mode]) => `
+            <a class="mode-link" href="explore.html?persona=${persona.id}&amp;mode=${id}">
+              <img class="mode-icon" src="assets/result/mode-${mode.icon}.svg" alt="">
+              <span><strong>${mode.label}</strong><small>${profile.modes[id]}</small></span>
             </a>`).join("")}
         </aside>
       </section>`);
@@ -189,6 +188,7 @@
         open.focus();
       }
     });
+    if (new URLSearchParams(location.search).has("modes")) open.click();
   }
 
   const dot = document.querySelector(".title-dot");
