@@ -50,6 +50,7 @@
   let hovered;
   let generation = 0;
   let initialMap = new URLSearchParams(location.search).get("view") === "map";
+  let deferredPoster;
 
   function showProgress(page, flashKey) {
     const tiles = [...data[page].tiles].sort((a, b) => a.key.localeCompare(b.key));
@@ -645,12 +646,6 @@
       presented = page;
       targets.inert = false;
       viewport.setAttribute("aria-label", labels[page]);
-      if (initialMap) {
-        initialMap = false;
-        const key = new URLSearchParams(location.search).get("tile");
-        const tile = data[page].tiles.find(item => item.key === key && found.has(key));
-        geoMap?.open(page, "collection", tile, geoEntries.querySelector("button"));
-      }
     } catch {
       if (request === generation) status.textContent = "有字卡素材未能载入。请保留完整网页文件夹后重开。";
     }
@@ -715,8 +710,27 @@
     } else {
       squareExit.href = `../square/index.html#${page}`;
     }
+    if (initialMap && geoMap) {
+      initialMap = false;
+      deferredPoster = page;
+      const key = params.get("tile");
+      const tile = data[page].tiles.find(item => item.key === key && found.has(key));
+      geoMap.open(page, "collection", tile, squareExit);
+      return;
+    }
+    initialMap = false;
+    deferredPoster = null;
+    delete document.documentElement.dataset.directGeo;
     showPage(page);
   }
+  document.querySelector(".geo-dialog").addEventListener("close", () => {
+    if (!deferredPoster) return;
+    const page = deferredPoster;
+    deferredPoster = null;
+    delete document.documentElement.dataset.directGeo;
+    showPage(page);
+    squareExit.focus({ preventScroll: true });
+  });
   window.addEventListener("hashchange", readLocation);
   new ResizeObserver(fitStage).observe(viewport);
   fitStage();

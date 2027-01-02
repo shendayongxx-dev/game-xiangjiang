@@ -5,14 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>字造长沙 · 湘江2035</title>
   <link rel="stylesheet" href="style.css?v=10">
-  <link rel="stylesheet" href="geo-map.css?v=4">
+  <link rel="stylesheet" href="geo-map.css?v=5">
   <link rel="stylesheet" href="../opening/glyph-wall.css?v=2">
   <link rel="stylesheet" href="../album/transition.css">
   <script defer src="../opening/glyph-wall.js?v=2"></script>
   <script defer src="data.js?v=3"></script>
   <script defer src="geodata.js?v=2"></script>
-  <script defer src="geo-map.js?v=5"></script>
-  <script defer src="riddles.js?v=14"></script>
+  <script>
+    if (new URLSearchParams(location.search).get("view") === "map") document.documentElement.dataset.directGeo = "";
+  </script>
+  <script defer src="geo-map.js?v=6"></script>
+  <script defer src="riddles.js?v=15"></script>
 </head>
 <body>
   <header class="map-header"><a id="square-exit" href="../square/index.html">← 返回谜底广场</a></header>

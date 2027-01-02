@@ -45,7 +45,8 @@
     return `<div class="album-progress" role="progressbar" aria-label="收集进度" aria-valuenow="${value}" aria-valuemax="${max}"><span style="--progress:${value / max}"></span></div>`;
   }
   function title(words, english) {
-    return `<h1 class="album-title"><span>我的</span>${words}。</h1><p class="album-english" lang="en">${english}</p>`;
+    const punctuation = words === "字集" ? '<button class="album-title-dot" type="button" aria-label="让标题句号弹跳">。</button>' : "。";
+    return `<h1 class="album-title" aria-label="我的${words}"><span>我的</span>${words}${punctuation}</h1><p class="album-english" lang="en">${english}</p>`;
   }
   function stats(value, max, label) {
     return `<div class="album-stat"><p><strong>${value}</strong><span> / ${max}</span></p><span>${label}</span></div>`;
@@ -61,12 +62,13 @@
   function districtCard(id) {
     const count = collectedFor(id).length;
     const total = data[id].tiles.length;
-    const href = count === total ? riddle(id, { view: "map" }) : count ? "#district=" + id : riddle(id);
+    if (!count) return `<article class="album-route" aria-label="${geo.routes[id].title}，尚未收集">
+      <div class="album-cover"><div class="album-locked"><img src="../opening/assets/logo-light.png" alt=""><span>快去探索吧</span></div></div>
+      <div class="album-route-caption"></div>${progress(0, total)}</article>`;
+    const href = count === total ? riddle(id, { view: "map" }) : "#district=" + id;
     return `<article class="album-route"><a href="${href}" aria-label="${geo.routes[id].title}，已收集 ${count}/${total}">
-      <div class="album-cover">${count
-        ? `<img class="album-poster" src="assets/${id}.jpg" alt="">${count === total ? '<img class="album-medal" src="../riddles/assets/geo/complete-stamp.png" alt="已完成">' : ""}`
-        : '<div class="album-locked"><img src="../opening/assets/logo-light.png" alt=""><span>快去探索吧</span></div>'}</div>
-      <div class="album-route-caption">${count ? `<strong>${geo.routes[id].title}</strong><span>${count === total ? "已完成" : "探索中"} ${count}/${total}</span>` : ""}</div>
+      <div class="album-cover"><img class="album-poster" src="assets/${id}.jpg" alt="">${count === total ? '<img class="album-medal" src="../riddles/assets/geo/complete-stamp.png" alt="已完成">' : ""}</div>
+      <div class="album-route-caption"><strong>${geo.routes[id].title}</strong><span>${count === total ? "已完成" : "探索中"} ${count}/${total}</span></div>
       ${progress(count, total)}</a></article>`;
   }
   function overview() {
@@ -94,10 +96,10 @@
         <div data-brand></div>
       </section>
       <section class="album-main">
-        <nav class="album-filters" aria-label="街区筛选">${filters}</nav>
+        <nav class="album-filters" aria-label="街区筛选">${filters}<span class="album-coming">敬请期待</span></nav>
         ${tiles.length
           ? `<div class="album-glyph-grid">${tiles.map((tile, index) => `<button type="button" data-glyph="${tile.key}" style="--i:${Math.min(index, 10)}" aria-label="查看「${tile.c}」的文字档案"><img src="${tileImage(tile)}" alt="" loading="lazy"><span>${filterName(tile.routeId)}</span></button>`).join("")}</div><p class="album-hint">点击文字查看原始照片和采集位置</p>`
-          : `<div class="album-empty"><h2>你的字集，等待第一个街头文字。</h2><p>去谜底广场，找到一个字，就会在这里留下它的真实来源。</p><a class="album-button" href="${filter ? riddle(filter) : "../square/index.html"}">${filter ? "去这个街区寻字" : "去谜底广场"} →</a></div>`}
+          : `<div class="album-empty"><h2>你的字集，等待第一个街头文字。</h2><p>去谜底广场，找到一个字，就会在这里留下它的真实来源。</p><a class="album-button" href="../square/index.html">${filter ? "去这个街区寻字" : "去谜底广场"} →</a></div>`}
       </section>
     </div>`;
   }
@@ -174,6 +176,23 @@
     if (drawer.open) drawer.close();
     content.innerHTML = isGallery ? gallery(filter) : isStreet ? street(id) : overview();
     attachBrand();
+    const titleDot = content.querySelector(".album-title-dot");
+    if (titleDot) {
+      let bounce;
+      const jump = () => {
+        if (reduced.matches) return;
+        bounce?.cancel();
+        bounce = titleDot.animate([
+          { transform: "translateY(0)", offset: 0 },
+          { transform: "translateY(-.25em)", offset: .38, easing: "ease-in" },
+          { transform: "translateY(0)", offset: .73 },
+          { transform: "translateY(-.06em)", offset: .87 },
+          { transform: "translateY(0)", offset: 1 }
+        ], { duration: 560, easing: "ease-out" });
+      };
+      titleDot.addEventListener("pointerenter", event => { if (event.pointerType !== "touch") jump(); });
+      titleDot.addEventListener("click", jump);
+    }
     for (const button of content.querySelectorAll("[data-glyph]")) {
       button.addEventListener("click", () => showGlyph(button.dataset.glyph, button, params));
     }

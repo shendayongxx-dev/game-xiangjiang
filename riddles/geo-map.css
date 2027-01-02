@@ -4,6 +4,8 @@
   gap: clamp(12px, 2vw, 30px);
   padding: 3px 10px 9px;
 }
+:root[data-direct-geo] { background: #fff; }
+:root[data-direct-geo] :is(.map-header,#viewport,.geo-entries) { visibility: hidden; }
 .geo-entries[hidden], .geo-dialog [hidden] { display: none !important; }
 .geo-entries button {
   padding: 5px 7px;

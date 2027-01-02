@@ -301,7 +301,7 @@
       const actualMode = mode === "collection" && complete ? "complete" : mode;
       dialog.dataset.mode = actualMode;
       dialog.querySelector("#geo-title").textContent = route.title;
-      cover.src = id + ".jpg";
+      cover.src = "../album/assets/" + id + ".jpg";
       stamp.hidden = actualMode !== "complete";
       dialog.querySelector(".geo-mode").textContent = {
         collection: "我的字图", complete: "我的字图", landing: "文字归位"
