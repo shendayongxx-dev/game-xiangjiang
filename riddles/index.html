@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>字造长沙 · 湘江2035</title>
   <link rel="stylesheet" href="style.css?v=10">
-  <link rel="stylesheet" href="geo-map.css">
+  <link rel="stylesheet" href="geo-map.css?v=2">
   <script defer src="data.js?v=3"></script>
-  <script defer src="geodata.js"></script>
-  <script defer src="geo-map.js"></script>
+  <script defer src="geodata.js?v=2"></script>
+  <script defer src="geo-map.js?v=2"></script>
   <script defer src="riddles.js?v=12"></script>
 </head>
 <body>
@@ -26,7 +26,7 @@
     </div>
   </main>
   <nav class="geo-entries" aria-label="街区探索" hidden>
-    <button type="button" data-geo-open="route">探索路线</button>
+    <button type="button" data-geo-open="route">查看街区地图</button>
     <button type="button" data-geo-open="collection">我的字图</button>
   </nav>
   <dialog class="geo-dialog" aria-labelledby="geo-title">
@@ -40,14 +40,16 @@
         <div class="geo-tools">
           <button type="button" data-geo-zoom="1" aria-label="放大">+</button>
           <button type="button" data-geo-zoom="-1" aria-label="缩小">−</button>
-          <button type="button" data-geo-reset>查看全路线</button>
+          <button type="button" data-geo-reset>回到街区</button>
         </div>
+        <p class="geo-map-error" hidden>底图暂未加载，仍可查看已收集的字片。</p>
+        <a class="geo-attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
       </section>
       <aside class="geo-info">
         <h2 class="geo-mode"></h2>
         <p class="geo-progress" role="status"></p>
         <p class="geo-guide"></p>
-        <label class="geo-route-control"><input type="checkbox" checked> 实地调研路线</label>
+        <div class="geo-landing-card" hidden></div>
         <ul class="geo-list" aria-label="已收集字卡"></ul>
         <section class="geo-detail" aria-label="来源详情" hidden></section>
         <a class="geo-exit" hidden></a>
