@@ -1,0 +1,34 @@
+.glyph-wall { pointer-events: none; }
+.glyph-wall-image { display: none; width: 100%; height: 100%; }
+.street-art > .glyph-wall-image { position: absolute; inset: 0; }
+.quiz-page > .glyph-wall {
+  position: fixed;
+  z-index: -1;
+  inset: 2vh 3vw;
+  opacity: .15;
+  mask-image: radial-gradient(ellipse 62% 64% at 50% 35%, #000 36%, #0009 66%, transparent 100%);
+}
+.geo-dialog > .glyph-wall {
+  position: absolute;
+  z-index: -1;
+  inset: 3% 4%;
+  opacity: .105;
+  mask-image: radial-gradient(ellipse, #000 44%, transparent 91%);
+}
+.glyph-wall-fade {
+  animation: glyph-wall-breathe var(--glyph-period) var(--glyph-offset) ease-in-out infinite;
+}
+@keyframes glyph-wall-breathe {
+  0%, 12%, 58%, 100% { opacity: 0; }
+  35% { opacity: .82; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .glyph-wall-image[data-ready] { display: block; }
+  .quiz-page:has(> .glyph-wall > .glyph-wall-image[data-ready])::before,
+  .geo-dialog:has(> .glyph-wall > .glyph-wall-image[data-ready])::before { background-image: none; }
+  .street-art:has(> .glyph-wall-image[data-ready]) > img { visibility: hidden; }
+  .street-backdrop[data-assembling] .glyph-wall-image { visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glyph-wall-fade { animation: none; }
+}

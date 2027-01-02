@@ -6,6 +6,8 @@
   <title>字造长沙 · 湘江2035</title>
   <link rel="stylesheet" href="style.css?v=10">
   <link rel="stylesheet" href="geo-map.css?v=4">
+  <link rel="stylesheet" href="../opening/glyph-wall.css">
+  <script defer src="../opening/glyph-wall.js"></script>
   <script defer src="data.js?v=3"></script>
   <script defer src="geodata.js?v=2"></script>
   <script defer src="geo-map.js?v=4"></script>
@@ -29,6 +31,7 @@
     <button type="button" data-geo-open="collection">我的字图</button>
   </nav>
   <dialog class="geo-dialog" aria-labelledby="geo-title">
+    <div class="glyph-wall" data-glyph-wall="street" aria-hidden="true"></div>
     <header class="geo-header">
       <button type="button" data-geo-close autofocus>← 返回谜面</button>
       <h1 id="geo-title"></h1>
