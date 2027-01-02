@@ -53,8 +53,8 @@
     mask.append(svg("rect", { ...bounds, fill: "white" }));
     wall.glyphs.forEach(([x, y, width, height], i) => {
       const cell = svg("rect", { x, y, width, height, fill: "black", opacity: 0, class: "glyph-wall-fade" });
-      cell.style.setProperty("--glyph-period", 34 + i * 7 % 23 + "s");
-      cell.style.setProperty("--glyph-offset", -(i * 37 % 107) / 3 + "s");
+      cell.style.setProperty("--glyph-period", 20 + i * 7 % 13 + "s");
+      cell.style.setProperty("--glyph-offset", -(i * 37 % 101) / 4 + "s");
       mask.append(cell);
     });
     const image = svg("image", { ...bounds, mask: `url(#${maskId})` });
