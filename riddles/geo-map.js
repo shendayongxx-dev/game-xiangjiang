@@ -5,10 +5,14 @@
     const geo = window.riddleGeoData;
     const dialog = document.querySelector(".geo-dialog");
     const canvas = dialog.querySelector(".geo-canvas");
-    const closeButton = dialog.querySelector("[data-geo-close]");
     const list = dialog.querySelector(".geo-list");
     const detail = dialog.querySelector(".geo-detail");
     const landingCard = dialog.querySelector(".geo-landing-card");
+    const cover = dialog.querySelector(".geo-poster img");
+    const stamp = dialog.querySelector(".geo-stamp");
+    const brand = dialog.querySelector(".geo-brand");
+    const peek = brand.querySelector("button");
+    const dot = brand.querySelector(".geo-brand-dot");
     const mapError = dialog.querySelector(".geo-map-error");
     const mapExit = dialog.querySelector(".geo-exit");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -17,6 +21,9 @@
     const world = 256 * 2 ** 18;
     const basemap = svgGroup();
     let restoreFocus, restoreDetail, viewport, initial, drag, landing, anchor;
+    const peekAt = () => { if (!reduced.matches) dot.dataset.peeking = ""; };
+    for (const event of ["pointerenter", "click"]) peek.addEventListener(event, peekAt);
+    dot.addEventListener("animationend", () => delete dot.dataset.peeking);
 
     function svgGroup() {
       return document.createElementNS("http://www.w3.org/2000/svg", "g");
@@ -67,39 +74,53 @@
     function dismissDetail() {
       detail.hidden = true;
       detail.replaceChildren();
+      list.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
+      canvas.querySelector(".geo-point[data-selected]")?.removeAttribute("data-selected");
       restoreDetail?.focus({ preventScroll: true });
     }
 
-    function showDetail(tile) {
+    function showDetail(tile, focus = true) {
       if (!found.has(tile.key)) return;
       const record = geo.tiles[tile.key];
       restoreDetail = document.activeElement;
-      const back = button("返回地图", dismissDetail);
-      detail.replaceChildren(back, node("h3", `「${tile.c}」 · 已收集`));
+      for (const item of list.querySelectorAll("[data-key]")) {
+        item.setAttribute("aria-pressed", String(item.dataset.key === tile.key));
+      }
+      canvas.querySelector(".geo-point[data-selected]")?.removeAttribute("data-selected");
+      markers.get(tile.key)?.setAttribute("data-selected", "");
+      const heading = node("div");
+      heading.className = "geo-detail-heading";
+      const identity = node("div");
+      identity.append(node("h3", pointLabel(record)));
+      heading.append(glyph(record, tile.c), identity);
+      const back = button("收起线索", dismissDetail);
+      back.className = "geo-detail-dismiss";
+      detail.replaceChildren(back, heading);
       if (record?.locationStatus === "verified") {
-        detail.append(glyph(record, tile.c), node("h3", pointLabel(record)));
-        detail.append(node("p", `采集坐标 ${coordinatesLabel(record)}`));
-        const pointLink = node("a", "在 OpenStreetMap 查看采集点 ↗");
+        const pointLink = node("a", `采集坐标：${coordinatesLabel(record)}`);
         pointLink.href = `https://www.openstreetmap.org/?mlat=${record.lat}&mlon=${record.lng}#map=19/${record.lat}/${record.lng}`;
         pointLink.target = "_blank";
         pointLink.rel = "noopener";
-        detail.append(pointLink);
-        if (record.coordinateSource) detail.append(node("p", record.coordinateSource));
+        identity.append(pointLink);
+        const photos = node("div");
+        photos.className = "geo-detail-photos";
+        detail.append(photos);
         for (const [src, name] of [[record.photoImage, "原始街头照片"], [record.cropImage, "来源招牌切片"]]) {
           if (!src) {
-            detail.append(node("p", `${name}暂缺`));
+            photos.append(node("p", `${name}暂缺`));
             continue;
           }
           const image = node("img");
           image.src = src;
           image.alt = name;
           image.addEventListener("error", () => image.replaceWith(node("p", `${name}暂无法加载`)), { once: true });
-          detail.append(image);
+          photos.append(image);
         }
       } else detail.append(node("p", "位置待校对"));
-      if (tile.h) detail.append(node("p", `你找到的线索 · ${tile.h}`));
+      if (tile.h) detail.append(node("p", `你找到的线索：${tile.h}`));
       detail.hidden = false;
-      back.focus();
+      if (focus) back.focus({ preventScroll: true });
+      if (focus && matchMedia("(max-width: 700px)").matches) detail.scrollIntoView({ block: "nearest" });
     }
 
     function setView() {
@@ -112,6 +133,9 @@
       const x = viewport.x + (viewport.width - width) / 2;
       const y = viewport.y + (viewport.height - height) / 2;
       canvas.setAttribute("viewBox", [x, y, width, height].join(" "));
+      const pixelsPerUnit = rect.width / width;
+      const markerWidth = Math.min(60, Math.max(36, 49 / Math.sqrt(pixelsPerUnit)));
+      canvas.style.setProperty("--geo-point-scale", markerWidth / (pixelsPerUnit * 54));
 
       const z = Math.max(12, Math.min(19, Math.round(18 + Math.log2(rect.width / width))));
       const size = world / 2 ** z;
@@ -140,7 +164,7 @@
       for (const image of remaining.values()) image.remove();
     }
 
-    function renderMap(id, mapped, tiles) {
+    function renderMap(id, mapped, tiles, complete) {
       const points = Object.values(geo.tiles).filter(record => record.routeId === id &&
         record.locationStatus === "verified" && Number.isFinite(record.lng) && Number.isFinite(record.lat));
       anchor = points.length ? mercator(points[0].lng, points[0].lat) : mercator(112.969, 28.205);
@@ -162,31 +186,54 @@
         if (!groups.has(key)) groups.set(key, []);
         groups.get(key).push(record);
       }
-      const size = span / 19;
+      if (complete && groups.size > 1) {
+        const points = [...groups.values()].map(([record]) => project(record.lng, record.lat));
+        points.sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+        const trail = [points.shift()];
+        while (points.length) {
+          const [x, y] = trail.at(-1);
+          let nearest = 0;
+          let distance = Infinity;
+          points.forEach(([px, py], index) => {
+            const nextDistance = (x - px) ** 2 + (y - py) ** 2;
+            if (nextDistance < distance) {
+              distance = nextDistance;
+              nearest = index;
+            }
+          });
+          trail.push(points.splice(nearest, 1)[0]);
+        }
+        canvas.append(svg("polyline", { points: trail.map(point => point.join(",")).join(" "), class: "geo-completion-trail", "aria-label": "已收集字点连线" }));
+      }
       for (const group of groups.values()) {
         const [first] = group;
         const [x, y] = project(first.lng, first.lat);
         const label = group.length === 1 ? `查看「${first.text}」来源` : `展开该采集位置的 ${group.length} 个字`;
         const marker = svg("g", { class: "geo-point", transform: `translate(${x} ${y})`, tabindex: "0", role: "button", "aria-label": label });
-        marker.append(svg("circle", { r: size / 7 }));
-        const face = { x: -size / 2, y: -size / 2, width: size, height: size };
-        marker.append(svg("rect", { ...face, rx: size / 6 }));
-        if (group.length === 1 && first.tileImage) {
-          const image = svg("image", { ...face, href: first.tileImage });
-          marker.append(image);
-          image.addEventListener("error", () => {
-            image.remove();
-            const fallback = svg("text", { "font-size": size * .55 });
-            fallback.textContent = first.text;
-            marker.append(fallback);
-          }, { once: true });
-        } else {
-          const text = svg("text", { "font-size": size * .55 });
-          text.textContent = group.length === 1 ? first.text : group.length;
-          marker.append(text);
+        const magnitude = svg("g", { class: "geo-pin-size" });
+        const box = svg("foreignObject", { x: -27, y: -32, width: 58, height: 62 });
+        const art = node("div");
+        art.className = "geo-pin-art";
+        const clueCard = node("span");
+        clueCard.className = "geo-pin-clue";
+        const logo = node("img");
+        logo.src = "../opening/assets/logo-red.png";
+        logo.alt = "";
+        const tileFor = record => tiles.find(tile => tile.key === record.tileKey);
+        clueCard.append(logo, node("span", tileFor(first).h));
+        const front = node("span");
+        front.className = "geo-pin-front";
+        front.append(glyph(first, first.text));
+        art.append(clueCard, front);
+        if (group.length > 1) {
+          const number = node("span", String(group.length));
+          number.className = "geo-pin-count";
+          art.append(number);
         }
+        box.append(art);
+        magnitude.append(box);
+        marker.append(magnitude);
         const activate = () => {
-          const tileFor = record => tiles.find(tile => tile.key === record.tileKey);
           if (group.length === 1) {
             showDetail(tileFor(first));
             return;
@@ -223,25 +270,31 @@
       const actualMode = mode === "collection" && complete ? "complete" : mode;
       dialog.dataset.mode = actualMode;
       dialog.querySelector("#geo-title").textContent = route.title;
+      cover.src = id + ".jpg";
+      stamp.hidden = actualMode !== "complete";
       dialog.querySelector(".geo-mode").textContent = {
-        route: "街区地图", collection: "我的字图", complete: "完成本次街区探索", landing: "文字归位"
+        collection: "我的字图", complete: "我的字图", landing: "文字归位"
       }[actualMode];
       const pending = collected.length - mapped.length;
-      dialog.querySelector(".geo-progress").textContent = `已收集 ${collected.length}/${tiles.length} · 已归位 ${mapped.length}/${tiles.length}${pending ? ` · 待校对 ${pending}` : ""}`;
+      dialog.querySelector(".geo-progress").textContent = `已收集 ${collected.length}/${tiles.length}${pending ? ` · 待校对 ${pending}` : ""}`;
       dialog.querySelector(".geo-guide").textContent = mode === "landing"
         ? (mapped.some(record => record.tileKey === tile.key) ? `「${tile.c}」已收集 · 已归位` : `「${tile.c}」已收集，位置待校对`)
-        : (collected.length ? "点选已收集的字，查看它在街头的来源。" : "找到第一个字，它就会回到地图上的真实位置。");
+        : (complete ? "字点连线 · 非步行导航" : (collected.length ? "" : "找到第一个字，它就会回到地图上的真实位置。"));
       landingCard.replaceChildren();
       landingCard.hidden = true;
       detail.hidden = true;
       detail.replaceChildren();
       list.replaceChildren();
+      list.style.setProperty("--geo-glyph-count", collected.length || 1);
       const mappedKeys = new Set(mapped.map(record => record.tileKey));
       if (mode !== "landing") for (const item of collected) {
         const row = node("li");
         const record = geo.tiles[item.key];
         const control = button("", () => showDetail(item));
-        control.append(glyph(record, item.c), node("span", pointLabel(record)));
+        control.append(glyph(record, item.c));
+        control.dataset.key = item.key;
+        control.setAttribute("aria-label", `「${item.c}」· ${pointLabel(record)}`);
+        control.setAttribute("aria-pressed", "false");
         if (!mappedKeys.has(item.key)) control.append(node("small", "位置待校对"));
         row.append(control);
         list.append(row);
@@ -249,19 +302,19 @@
       mapExit.hidden = actualMode !== "complete";
       mapExit.href = exitLink.href;
       mapExit.textContent = exitLink.textContent;
-      renderMap(id, mapped, tiles);
+      renderMap(id, mapped, tiles, actualMode === "complete");
       if (!dialog.open) {
         restoreFocus = focus;
         dialog.showModal();
       }
       setView();
-      if (tile && mode !== "landing") {
-        const marker = markers.get(tile.key);
-        if (marker) {
+      if (mode !== "landing" && (tile || collected.length)) {
+        const marker = tile && markers.get(tile.key);
+        if (marker && actualMode !== "complete") {
           const point = marker.transform.baseVal.getItem(0).matrix;
           zoom(.64, point.e, point.f);
         }
-        showDetail(tile);
+        showDetail(tile || collected[0], Boolean(tile));
       }
     }
 
@@ -330,7 +383,7 @@
       viewport.y += y;
       setView();
     }
-    closeButton.addEventListener("click", close);
+    for (const control of dialog.querySelectorAll("[data-geo-close]")) control.addEventListener("click", close);
     dialog.addEventListener("keydown", event => {
       if (event.key !== "Escape") return;
       event.preventDefault();

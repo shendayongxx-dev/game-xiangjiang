@@ -74,7 +74,7 @@
     progress.setAttribute("aria-valuenow", lit);
     progress.setAttribute("aria-valuetext", lit === total ? `已完成，收集 ${total} 个字` : `已收集 ${lit} / ${total} 个字`);
     geoEntries.querySelector('[data-geo-open="collection"]').textContent =
-      lit === total ? "查看完整字图" : `我的字图 ${lit}/${total}`;
+      `我的字图 ${lit}/${total}`;
     const flash = dots.find(dot => dot.dataset.tileProgress === flashKey);
     if (flash) animate(flash, { opacity: [.45, 1], transform: ["scale(.78)", "scale(1)"] }, 330);
   }
