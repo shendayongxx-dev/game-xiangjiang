@@ -165,6 +165,18 @@
   .result-panel .result-fan:hover .result-card:last-child { transform: translate(105%, 9%) rotate(21deg); }
 }
 .retake { margin-top: 4px; }
+@media (min-width: 1051px) {
+  [data-from-album] .retake {
+    position: absolute;
+    top: 0;
+    left: -2vw;
+    margin: 0;
+    border: 1px solid #e5e1dd;
+    border-radius: 3px;
+    background: #fff;
+    text-decoration: none;
+  }
+}
 .open-modes, .mode-drawer { position: absolute; }
 .open-modes {
   right: -4vw;

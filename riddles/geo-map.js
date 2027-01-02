@@ -331,7 +331,7 @@
         row.append(control);
         list.append(row);
       }
-      mapExit.hidden = actualMode !== "complete";
+      mapExit.hidden = actualMode !== "complete" && new URLSearchParams(location.search).get("from") !== "album";
       mapExit.href = exitLink.href;
       mapExit.textContent = exitLink.textContent;
       renderMap(id, mapped, tiles, actualMode === "complete");
@@ -342,9 +342,12 @@
       setView();
       if (mode !== "landing" && (tile || collected.length)) {
         const marker = tile && markers.get(tile.key);
-        if (marker && actualMode !== "complete") {
+        if (marker && (actualMode !== "complete" || new URLSearchParams(location.search).has("tile"))) {
           const point = marker.transform.baseVal.getItem(0).matrix;
           zoom(.64, point.e, point.f);
+          viewport.x = point.e - viewport.width / 2;
+          viewport.y = point.f - viewport.height / 2;
+          setView();
         }
         showDetail(tile || collected[0], Boolean(tile));
       }

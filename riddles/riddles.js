@@ -49,6 +49,7 @@
   let active;
   let hovered;
   let generation = 0;
+  let initialMap = new URLSearchParams(location.search).get("view") === "map";
 
   function showProgress(page, flashKey) {
     const tiles = [...data[page].tiles].sort((a, b) => a.key.localeCompare(b.key));
@@ -644,6 +645,12 @@
       presented = page;
       targets.inert = false;
       viewport.setAttribute("aria-label", labels[page]);
+      if (initialMap) {
+        initialMap = false;
+        const key = new URLSearchParams(location.search).get("tile");
+        const tile = data[page].tiles.find(item => item.key === key && found.has(key));
+        geoMap?.open(page, "collection", tile, geoEntries.querySelector("button"));
+      }
     } catch {
       if (request === generation) status.textContent = "有字卡素材未能载入。请保留完整网页文件夹后重开。";
     }
@@ -694,6 +701,17 @@
       });
       squareExit.href = `../personality/explore.html?${returnTo}`;
       squareExit.textContent = "← 返回探索谜底";
+    } else if (params.get("from") === "album") {
+      const state = new URLSearchParams();
+      const filter = params.get("filter");
+      if (params.get("albumView") === "glyphs") {
+        state.set("glyphs", "");
+        if (Object.hasOwn(labels, filter)) state.set("filter", filter);
+      } else if (Object.hasOwn(labels, params.get("district"))) {
+        state.set("district", params.get("district"));
+      }
+      squareExit.href = "../album/index.html" + (state.size ? "#" + state : "");
+      squareExit.textContent = "← 返回我的图鉴";
     } else {
       squareExit.href = `../square/index.html#${page}`;
     }

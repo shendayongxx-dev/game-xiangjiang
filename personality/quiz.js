@@ -6,6 +6,14 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const draftKey = "xiangjiang2035.personality.draft";
   const resultKey = "xiangjiang2035.personality.result";
+  const pageParams = new URLSearchParams(location.search);
+  const fromAlbum = pageParams.get("from") === "album";
+  if (fromAlbum) {
+    const back = document.querySelector(".quiz-back");
+    back.href = "../album/index.html";
+    back.lastChild.textContent = "返回图鉴";
+    document.body.dataset.fromAlbum = "";
+  }
   const profiles = {
     HL: {
       quote: "一座城市最动人的故事，藏在普通人的日常里。",
@@ -156,7 +164,7 @@
           ${cardFan}
           <button type="button" class="quiz-back-step retake">重新测试</button>
         </div>
-        <button type="button" class="open-modes" aria-controls="exploration-modes" aria-expanded="false">开启探索 <img src="assets/result/explore-arrow.svg" alt=""></button>
+        <button type="button" class="open-modes" aria-controls="exploration-modes" aria-expanded="false">${fromAlbum ? "继续探索" : "开启探索"} <img src="assets/result/explore-arrow.svg" alt=""></button>
         <aside class="mode-drawer" id="exploration-modes" hidden>
           <h2 tabindex="-1">选择你的探索模式</h2>
           ${Object.entries(window.explorationModes).map(([id, mode]) => `
@@ -167,6 +175,10 @@
         </aside>
       </section>`);
     root.querySelector(".retake").addEventListener("click", () => {
+      if (pageParams.has("profile")) {
+        pageParams.delete("profile");
+        history.replaceState(null, "", "?" + pageParams);
+      }
       answers = {};
       step = 0;
       saveDraft();
@@ -199,7 +211,7 @@
   dot.addEventListener("animationend", () => delete dot.dataset.peeking);
 
   const saved = read(resultKey);
-  if (draft?.stage === "result" && saved) {
+  if ((draft?.stage === "result" || (fromAlbum && pageParams.has("profile"))) && saved) {
     const result = evaluatePersonality(saved.answers, bank.questions, saved.tieBreakChoice);
     if (result.status === "complete") {
       showResult(result);
