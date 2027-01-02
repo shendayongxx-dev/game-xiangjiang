@@ -5,8 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>字造长沙 · 湘江2035</title>
   <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="geo-map.css">
   <script defer src="data.js?v=3"></script>
-  <script defer src="riddles.js?v=11"></script>
+  <script defer src="geodata.js"></script>
+  <script defer src="geo-map.js"></script>
+  <script defer src="riddles.js?v=12"></script>
 </head>
 <body>
   <header class="map-header"><a id="square-exit" href="../square/index.html">← 返回谜底广场</a></header>
@@ -22,6 +25,35 @@
       <div id="motion"></div>
     </div>
   </main>
+  <nav class="geo-entries" aria-label="街区探索" hidden>
+    <button type="button" data-geo-open="route">探索路线</button>
+    <button type="button" data-geo-open="collection">我的字图</button>
+  </nav>
+  <dialog class="geo-dialog" aria-labelledby="geo-title">
+    <header class="geo-header">
+      <button type="button" data-geo-close autofocus>← 返回谜面</button>
+      <h1 id="geo-title"></h1>
+    </header>
+    <div class="geo-layout">
+      <section class="geo-map" aria-label="采集地图">
+        <svg class="geo-canvas" tabindex="0" aria-label="街区地图，方向键平移，加减键缩放"></svg>
+        <div class="geo-tools">
+          <button type="button" data-geo-zoom="1" aria-label="放大">+</button>
+          <button type="button" data-geo-zoom="-1" aria-label="缩小">−</button>
+          <button type="button" data-geo-reset>查看全路线</button>
+        </div>
+      </section>
+      <aside class="geo-info">
+        <h2 class="geo-mode"></h2>
+        <p class="geo-progress" role="status"></p>
+        <p class="geo-guide"></p>
+        <label class="geo-route-control"><input type="checkbox" checked> 实地调研路线</label>
+        <ul class="geo-list" aria-label="已收集字卡"></ul>
+        <section class="geo-detail" aria-label="来源详情" hidden></section>
+        <a class="geo-exit" hidden></a>
+      </aside>
+    </div>
+  </dialog>
   <p id="status" role="status"></p>
 </body>
 </html>

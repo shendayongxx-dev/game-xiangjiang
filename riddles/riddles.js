@@ -28,13 +28,17 @@
   const storageKey = "xiangjiang2035.collected.v1";
   const validKeys = new Set(Object.values(data).flatMap(page => (page.tiles ?? []).map(tile => tile.key)));
   const found = new Set();
+  const storageWarning = "本次收集仍可继续，刷新后可能无法保留。";
+  let storageUnavailable = false;
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
     if (Array.isArray(saved)) for (const key of saved) if (validKeys.has(key)) found.add(key);
   } catch {
-    // Collection remains available for the current session when storage is unavailable.
+    storageUnavailable = true;
   }
   const images = new Map();
+  const geoEntries = document.querySelector(".geo-entries");
+  const geoMap = window.riddleGeoData && window.createRiddleGeoMap?.(found, squareExit);
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const supportsHover = matchMedia("(hover: hover)");
   const ease = "cubic-bezier(.22,.61,.36,1)";
@@ -69,6 +73,8 @@
     progress.setAttribute("aria-valuemax", total);
     progress.setAttribute("aria-valuenow", lit);
     progress.setAttribute("aria-valuetext", lit === total ? `已完成，收集 ${total} 个字` : `已收集 ${lit} / ${total} 个字`);
+    geoEntries.querySelector('[data-geo-open="collection"]').textContent =
+      lit === total ? "查看完整字图" : `我的字图 ${lit}/${total}`;
     const flash = dots.find(dot => dot.dataset.tileProgress === flashKey);
     if (flash) animate(flash, { opacity: [.45, 1], transform: ["scale(.78)", "scale(1)"] }, 330);
   }
@@ -351,6 +357,11 @@
       notes.setAttribute("aria-expanded", String(!messages.hidden));
     });
     actions.append(camera, notes);
+    if (collected && geoMap) {
+      const source = actionButton("查看来源", "camera-icon.png");
+      source.addEventListener("click", () => geoMap.open(current, "collection", opening.tile));
+      actions.append(source);
+    }
     motion.append(actions, messages);
     Object.assign(opening, { actions, messages, notes });
     animate(actions, { transform: ["translateX(200px)", "translateX(0)"], opacity: [0, 1] }, 340);
@@ -399,7 +410,11 @@
     opening.actions.inert = true;
     opening.messages.hidden = true;
     found.add(opening.tile.key);
-    try { localStorage.setItem(storageKey, JSON.stringify([...found])); } catch {}
+    try { localStorage.setItem(storageKey, JSON.stringify([...found])); } catch {
+      storageUnavailable = true;
+      status.textContent = storageWarning;
+    }
+    showProgress(current, opening.tile.key);
     await celebrate();
     if (active !== opening) return;
     ribbons.replaceChildren();
@@ -423,11 +438,23 @@
     if (active !== opening) return;
     underside.remove();
     delete opening.sheet.dataset.spinning;
-    opening.hold = window.setTimeout(() => {
-      if (active !== opening) return;
+    if (!geoMap) {
       opening.collecting = false;
       close(opening.tile.key);
-    }, 2000);
+      return;
+    }
+    const origin = opening.back.getBoundingClientRect();
+    const tile = opening.tile;
+    clearCard();
+    const page = current;
+    try {
+      await geoMap.onTileCollected(page, tile, origin, opening.button);
+    } catch {
+      if (page === current) {
+        geoMap.close();
+        status.textContent = "字卡已收集，字图暂未载入。" + (storageUnavailable ? storageWarning : "");
+      }
+    }
   }
 
   function removeHover() {
@@ -481,6 +508,7 @@
     stage.dataset.active = "";
     targets.inert = true;
     squareExit.inert = true;
+    geoEntries.inert = true;
     const curves = [
       animate(sheet, { transform: [origin(tile), "translate(0px, 0px)"] }, 560),
       animate(turn, { transform: ["rotateY(0deg)", "rotateY(180deg)"] }, 560, "ease-in-out"),
@@ -529,7 +557,6 @@
   function clearCard() {
     removeHover();
     if (active) {
-      clearTimeout(active.hold);
       active.actions?.remove();
       active.messages?.remove();
       for (const animation of active.sheet.getAnimations()) animation.cancel();
@@ -544,6 +571,7 @@
     ribbons.replaceChildren();
     targets.inert = false;
     squareExit.inert = false;
+    geoEntries.inert = false;
     if (scene) drawForeground(scene);
   }
 
@@ -591,16 +619,18 @@
 
   async function showPage(page) {
     if (!labels[page] || page === current) return;
+    geoMap?.close();
     clearCard();
     current = page;
     presented = null;
     targets.inert = true;
     progress.hidden = true;
+    geoEntries.hidden = true;
     const request = ++generation;
     const artwork = data[page].layers.concat(papers).filter(layer => layer.asset);
     try {
       poster.alt = labels[page];
-      status.textContent = "";
+      status.textContent = storageUnavailable ? storageWarning : "";
       if (!scene) poster.src = page + ".jpg";
       await Promise.all(artwork.map(layer => imageFor(layer.asset).ready));
       if (request !== generation) return;
@@ -610,6 +640,7 @@
       installCards(page);
       showProgress(page);
       progress.hidden = false;
+      geoEntries.hidden = !geoMap;
       presented = page;
       targets.inert = false;
       viewport.setAttribute("aria-label", labels[page]);
@@ -625,10 +656,16 @@
   }
 
   dim.addEventListener("click", close);
+  for (const entry of geoEntries.querySelectorAll("[data-geo-open]")) {
+    entry.addEventListener("click", () => {
+      if (current === presented && !active) geoMap?.open(current, entry.dataset.geoOpen);
+    });
+  }
   viewport.addEventListener("click", event => {
     if (event.target === viewport) close();
   });
   document.addEventListener("keydown", event => {
+    if (geoMap?.active) return;
     if (event.key === "Escape" && active) {
       event.preventDefault();
       if (active.messages && !active.messages.hidden) active.notes.click();
