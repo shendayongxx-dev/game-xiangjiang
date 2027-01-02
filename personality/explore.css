@@ -1,21 +1,38 @@
 .explore-page {
-  padding: clamp(82px, 15.6dvh, 154px) 0 25px;
-  overflow-x: clip;
+  --nav-space: clamp(48px, 14dvh, 140px);
+  --title-height: clamp(34px, 8dvh, 87px);
+  --mode-height: clamp(24px, 5dvh, 52px);
+  --title-gap: clamp(4px, 1.3dvh, 20px);
+  --deck-gap: clamp(8px, 3dvh, 32px);
+  --entry-gap: clamp(5px, 1.5dvh, 20px);
+  --entry-height: clamp(44px, 6.7dvh, 59px);
+  --controls-height: 32px;
+  --bottom-space: clamp(6px, 2dvh, 22px);
+  --cover-room: calc(100dvh - var(--nav-space) - var(--title-height) - var(--title-gap)
+    - var(--mode-height) - var(--deck-gap) - var(--entry-gap) - var(--entry-height)
+    - var(--controls-height) - var(--bottom-space));
+  padding: var(--nav-space) 0 var(--bottom-space);
 }
-.explore-page .quiz-back { z-index: 4; }
+.explore { overflow-x: clip; }
+.explore-page .quiz-back {
+  z-index: 4;
+  top: clamp(9px, 4dvh, 52px);
+}
 .explore-heading { text-align: center; }
-.explore-heading .result-title { min-height: 0; }
+.explore-heading .result-title { height: var(--title-height); min-height: 0; }
+.explore-heading .result-title img { max-height: var(--title-height); object-fit: contain; object-position: center bottom; }
 .explore-mode {
-  margin: clamp(12px, 2.2dvh, 28px) 0 0;
-  font-size: clamp(23px, 2.08vw, 40px);
+  margin: var(--title-gap) 0 0;
+  line-height: var(--mode-height);
+  font-size: clamp(18px, min(2.08vw, 4dvh), 40px);
   font-weight: 400;
 }
 .explore .deck {
   position: relative;
   inset: auto;
   transform: none;
-  width: min(42.55vw, 92dvh);
-  margin: clamp(21px, 4.5dvh, 43px) auto 0;
+  width: min(42.55vw, 92dvh, calc(max(150px, var(--cover-room)) * 16 / 9));
+  margin: var(--deck-gap) auto 0;
 }
 .explore .deck-card[data-depth="1"],
 .explore .deck-card[data-depth="2"] {
@@ -28,9 +45,12 @@
 .explore .deck-face { box-shadow: none; }
 .explore .deck-card, .explore .enter-riddle { font-weight: 400; }
 .explore .deck-clue { inset-inline: 24%; }
+.explore .deck-entry { margin-top: var(--entry-gap); }
+.explore .deck-controls { height: var(--controls-height); margin: 0; }
 .explore .enter-riddle {
   min-width: clamp(132px, 10vw, 190px);
-  min-height: clamp(44px, 6.7dvh, 59px);
+  height: var(--entry-height);
+  min-height: 0;
 }
 .explore .deck-card:nth-child(1) { animation: explore-reveal 1.05s .12s ease-out both; }
 .explore .deck-card:nth-child(2) { --entrance: -38vw; }
@@ -39,15 +59,22 @@
 .explore-empty { text-align: center; }
 @keyframes explore-reveal { from { opacity: 0; } }
 @keyframes explore-arrive { from { translate: var(--entrance) 0; opacity: 0; } }
-@media (max-width: 760px) {
+@media (max-width: 760px) and (orientation: portrait) {
   .explore .deck { width: 76vw; }
-  .explore .deck-stack { min-height: 215px; }
+  .explore .deck-stack {
+    aspect-ratio: auto;
+    height: min(max(215px, 42.75vw), max(175px, var(--cover-room)));
+  }
   .explore .deck-card[data-depth="1"] { --side: -19%; }
   .explore .deck-card[data-depth="2"] { --side: 19%; }
   .explore .deck-logo { top: 6%; }
   .explore .deck-title { inset-block-start: 34%; }
   .explore .deck-clue { inset: 52% 13% auto; }
   .explore .deck-placeholder .deck-clue { inset-block-start: 80%; }
+}
+@media (max-height: 520px) {
+  .explore-page { --nav-space: clamp(39px, 10dvh, 50px); }
+  .explore .deck-clue { inset-inline: 11%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .explore .deck-stack .deck-card { animation: none; }
