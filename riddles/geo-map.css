@@ -170,3 +170,11 @@
   .geo-pin-clue, .geo-pin-front, .geo-dialog button.geo-poster, .geo-list button { transition: none; }
   .geo-dialog[data-just-completed] .geo-stamp, .geo-confetti span { animation: none; }
 }
+
+.geo-complete-actions { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .5rem; }
+.geo-complete-actions[hidden] { display: none; }
+.geo-complete-actions a { padding: .5rem .75rem; border: 1px solid var(--geo-red); border-radius: 4px; color: var(--geo-red); background: #fffdfa; text-decoration: none; }
+.geo-complete-actions a.geo-discover { color: white; background: var(--geo-red); }
+.geo-complete-actions a:hover { filter: brightness(.93); }
+
+.geo-dialog[data-mode="complete"] .geo-complete-actions { position: sticky; bottom: 0; z-index: 2; padding: .35rem 0; background: #fffdf9f5; }

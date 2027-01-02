@@ -17,6 +17,7 @@
     const dot = brand.querySelector(".geo-brand-dot");
     const mapError = dialog.querySelector(".geo-map-error");
     const mapExit = dialog.querySelector(".geo-exit");
+    const completeActions = dialog.querySelector(".geo-complete-actions");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const markers = new Map();
     const tileUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
@@ -331,7 +332,26 @@
         row.append(control);
         list.append(row);
       }
-      mapExit.hidden = actualMode !== "complete" && new URLSearchParams(location.search).get("from") !== "album";
+      const page = new URLSearchParams(location.search);
+      mapExit.hidden = actualMode === "complete" || page.get("from") !== "album";
+      completeActions.hidden = actualMode !== "complete";
+      if (actualMode === "complete") {
+        const modes = ["similarity", "contrast", "unknown"];
+        const modeKey = "xiangjiang2035.completion-mode." + id;
+        let exploration = page.get("mode");
+        try {
+          if (page.get("from") === "explore" && modes.includes(exploration)) localStorage.setItem(modeKey, exploration);
+          if (!exploration && page.get("from") === "album") exploration = localStorage.getItem(modeKey);
+        } catch { /* The exploration mode may still be available in the URL. */ }
+        const archive = new URLSearchParams({ discover: id, mode: modes.includes(exploration) ? exploration : "free" });
+        const discover = completeActions.querySelector(".geo-discover");
+        discover.href = "../album/index.html#" + archive;
+        discover.onclick = event => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          window.albumImpressions.open(archive, { content: document.body, geo, found, complete: routeId => count(routeId).complete }, true);
+        };
+      }
       mapExit.href = exitLink.href;
       mapExit.textContent = exitLink.textContent;
       renderMap(id, mapped, tiles, actualMode === "complete");

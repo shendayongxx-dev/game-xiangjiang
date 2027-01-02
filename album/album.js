@@ -79,7 +79,7 @@
         <div class="album-stats">${stats(total, all.length, "已收集文字")}${stats(routeIds.filter(complete).length, routeIds.length, "已完成街区")}</div>
         ${progress(total, all.length)}
         ${personaCard()}
-        <div data-brand></div>
+        <a class="album-button album-create" href="#studio&amp;step=pick">＋ 创作自己的谜底</a>
       </section>
       <section class="album-main"><div class="album-section-title"><h2>街区图鉴</h2><p>完成街区后解锁专属字图与勋章</p></div>
         <div class="album-routes">${routeIds.map(districtCard).join("")}</div>
@@ -166,15 +166,22 @@
     const id = params.get("district");
     const isStreet = routeIds.includes(id);
     const isGallery = params.has("glyphs");
+    const studio = params.has("studio");
+    const impressions = ["impressions", "discover", "shop"].some(key => params.has(key));
+    const activeTab = studio ? "studio" : impressions ? "impressions" : isGallery ? "glyphs" : "districts";
     const filter = routeIds.includes(params.get("filter")) ? params.get("filter") : "";
-    back.href = isStreet ? "#districts" : "../opening/index.html?view=home";
-    back.lastChild.textContent = isStreet ? "返回我的图鉴" : "返回游戏首页";
+    back.href = isStreet || impressions || studio ? "#districts" : "../opening/index.html?view=home";
+    back.lastChild.textContent = isStreet || impressions || studio ? "返回我的图鉴" : "返回游戏首页";
     for (const tab of document.querySelectorAll("[data-album-tab]")) {
-      if ((tab.dataset.albumTab === "glyphs") === isGallery) tab.setAttribute("aria-current", "page");
+      if (tab.dataset.albumTab === activeTab) tab.setAttribute("aria-current", "page");
       else tab.removeAttribute("aria-current");
     }
     if (drawer.open) drawer.close();
-    content.innerHTML = isGallery ? gallery(filter) : isStreet ? street(id) : overview();
+    for (const modal of content.querySelectorAll("dialog[open]")) modal.close();
+    const context = { content, all, geo, found, complete };
+    if (studio) window.albumStudio.show(params, context);
+    else if (impressions) window.albumImpressions.show(params, context);
+    else content.innerHTML = isGallery ? gallery(filter) : isStreet ? street(id) : overview();
     attachBrand();
     const titleDot = content.querySelector(".album-title-dot");
     if (titleDot) {

@@ -5,16 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>字造长沙 · 湘江2035</title>
   <link rel="stylesheet" href="style.css?v=10">
-  <link rel="stylesheet" href="geo-map.css?v=5">
+  <link rel="stylesheet" href="geo-map.css?v=6">
   <link rel="stylesheet" href="../opening/glyph-wall.css?v=2">
   <link rel="stylesheet" href="../album/transition.css">
+  <link rel="stylesheet" href="../album/studio.css?v=1">
   <script defer src="../opening/glyph-wall.js?v=2"></script>
   <script defer src="data.js?v=3"></script>
   <script defer src="geodata.js?v=2"></script>
   <script>
     if (new URLSearchParams(location.search).get("view") === "map") document.documentElement.dataset.directGeo = "";
   </script>
-  <script defer src="geo-map.js?v=6"></script>
+  <script defer src="../album/projects.js?v=1"></script>
+  <script defer src="../album/impressions.js?v=1"></script>
+  <script defer src="geo-map.js?v=7"></script>
   <script defer src="riddles.js?v=15"></script>
 </head>
 <body>
@@ -72,6 +75,10 @@
         <ul class="geo-list" aria-label="已收集字卡"></ul>
         <section class="geo-detail" aria-label="来源详情" hidden></section>
         <a class="geo-exit" hidden></a>
+        <div class="geo-complete-actions" hidden>
+          <a href="../album/index.html#districts">返回我的图鉴 →</a>
+          <a class="geo-discover">记录我的新发现 →</a>
+        </div>
       </aside>
     </div>
   </dialog>
